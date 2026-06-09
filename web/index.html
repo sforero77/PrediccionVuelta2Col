@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Balotaje 2026 · Pronóstico territorial</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0c0b'/%3E%3Cpath d='M16 5a11 11 0 000 22z' fill='%232166ac'/%3E%3Cpath d='M16 5a11 11 0 010 22z' fill='%23c0392b'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#0d0c0b; --panel:#15140f; --panel-2:#1c1a15; --ink:#f3efe7; --ink-dim:#a7a195;
+      --ink-faint:#847e71; --line:rgba(243,239,231,.12); --line-soft:rgba(243,239,231,.06);
+      --der:#c0392b; --izq:#2166ac; --neutral:#8a857a;
+      --shadow:0 16px 44px -20px rgba(0,0,0,.85);
+      --fd:"Fraunces",Georgia,serif; --fb:"Schibsted Grotesk",system-ui,sans-serif; --fm:"IBM Plex Mono",monospace;
+    }
+    *{box-sizing:border-box} html,body{margin:0;height:100%;width:100%;background:var(--bg);font-family:var(--fb);color:var(--ink)}
+    arcgis-map{height:100%;width:100%} ::selection{background:var(--ink);color:var(--bg)}
+    #panel{position:absolute;top:calc(16px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));z-index:10;width:340px;max-height:calc(100vh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+      padding:20px 20px 18px;box-shadow:var(--shadow);animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+    @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+    .kicker{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+    .kicker::before{content:"";width:16px;height:1px;background:var(--ink-faint)}
+    h1{font-family:var(--fd);font-weight:600;font-size:34px;line-height:1;letter-spacing:-.01em;margin:0}
+    .sub{font-size:12.5px;color:var(--ink-dim);margin:8px 0 0}
+    .verdict{margin:16px 0 4px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
+    .verdict .lbl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
+    .verdict .big{font-family:var(--fd);font-size:21px;margin:4px 0 2px}
+    /* orientación unificada con el popup y las matrices: cuota De la Espriella (rojo) a la izquierda */
+    .bar{height:10px;border-radius:5px;margin:10px 0 6px;background:linear-gradient(90deg,var(--der) 0%,var(--der) 44%,var(--neutral) 48%,var(--neutral) 52%,var(--izq) 56%,var(--izq) 100%);position:relative}
+    .bar .mid{position:absolute;left:50%;top:-3px;width:1px;height:16px;background:var(--ink)}
+    .barnums{display:flex;justify-content:space-between;font-family:var(--fm);font-size:10.5px;color:var(--ink-dim)}
+    .band{font-size:11.5px;color:var(--ink-dim);margin-top:8px;line-height:1.5}
+    .seclabel{font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--ink-faint);margin:18px 0 8px;display:flex;align-items:center;gap:10px}
+    .seclabel::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+    .views{display:flex;flex-direction:column;gap:6px}
+    .vbtn{text-align:left;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:9px;padding:10px 12px;cursor:pointer;font-family:var(--fb);transition:.15s}
+    .vbtn:hover{background:var(--accent-soft,rgba(243,239,231,.05));border-color:rgba(243,239,231,.25)}
+    .vbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+    .vbtn .t{font-size:13.5px;font-weight:600}
+    .vbtn .d{font-size:11px;color:var(--ink-dim);margin-top:2px} .vbtn.on .d{color:rgba(13,12,11,.7)}
+    .limites{font-size:11px;color:var(--ink-faint);line-height:1.55;margin-top:18px;border-top:1px solid var(--line-soft);padding-top:12px}
+    .limites b{color:var(--ink-dim);font-weight:600}
+    /* controles como hermanos del mapa (reference-element), posicionados con z-index */
+    #ctrls{position:absolute;top:calc(16px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));z-index:11;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+    #ctrls arcgis-search{width:288px;max-width:min(288px, calc(100vw - 32px))}
+    #leyenda{position:absolute;right:16px;bottom:16px;z-index:11;background:var(--panel);
+      border:1px solid var(--line);border-radius:12px;padding:6px 8px;box-shadow:var(--shadow);max-width:260px}
+    #leyenda .lt{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);padding:4px 6px 2px}
+    #leyenda arcgis-legend{display:block;--calcite-color-foreground-1:transparent;--calcite-color-text-1:var(--ink-dim)}
+    /* móvil: el panel pasa a hoja inferior deslizable; el mapa queda visible arriba */
+    @media (max-width:640px){
+      #panel{top:auto;bottom:0;left:0;right:0;width:auto;max-width:none;
+        max-height:52vh;border-radius:14px 14px 0 0;
+        padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+      #ctrls{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
+      #ctrls arcgis-search{width:min(240px, calc(100vw - 24px))}
+      #leyenda{bottom:calc(52vh + 8px);right:10px;left:auto;max-width:48vw;padding:4px 6px}
+      h1{font-size:28px}
+    }
+    @media (prefers-reduced-motion:reduce){
+      *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+    }
+  </style>
+</head>
+<body class="calcite-mode-dark">
+  <arcgis-map id="map" basemap="dark-gray-vector" center="-73.5,4.6" zoom="5"></arcgis-map>
+  <div id="ctrls">
+    <arcgis-search id="buscar" reference-element="#map"></arcgis-search>
+    <arcgis-zoom reference-element="#map"></arcgis-zoom>
+    <arcgis-home reference-element="#map"></arcgis-home>
+  </div>
+  <div id="leyenda"><div class="lt">Leyenda</div><arcgis-legend reference-element="#map"></arcgis-legend></div>
+
+  <aside id="panel">
+    <p class="kicker">GeoAI LATAM · Pronóstico estructural</p>
+    <a href="historia.html" style="display:inline-block;margin-bottom:10px;font-size:12.5px;color:var(--ink-dim);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 11px">← Ver la historia del proceso</a>
+    <h1>Balotaje 2026</h1>
+    <p class="sub">De la Espriella vs. Cepeda · 21 de junio · matriz de transferencia histórica aplicada a la 1ª vuelta de 2026</p>
+
+    <div class="verdict">
+      <div class="lbl">Veredicto</div>
+      <div class="big">Empate técnico</div>
+      <div class="bar"><span class="mid"></span></div>
+      <div class="barnums"><span>De la Espriella</span><span>50%</span><span>Cepeda</span></div>
+      <div class="band">Mediana: <b style="color:var(--ink)">De la Espriella 50.2%</b> de votos válidos
+        (calibrada por validación cruzada) — favorito por un margen <b style="color:var(--ink)">mínimo</b>.
+        <b style="color:var(--ink)">P(victoria) 51% vs 49%.</b> Banda 95%:
+        <b style="color:var(--ink)">[37%, 63%]</b>. Con solo 4 balotajes análogos,
+        <b style="color:var(--ink)">no se puede llamar con confianza.</b></div>
+    </div>
+
+    <div class="seclabel">Mapas</div>
+    <div class="views" id="views"></div>
+
+    <div class="limites" id="comoselee"></div>
+
+    <div class="seclabel">Resumen nacional</div>
+    <div id="resumen" style="font-size:12.5px;color:var(--ink-dim);line-height:1.7">calculando…</div>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:11px;font-size:12.5px;color:var(--ink-dim);cursor:pointer">
+      <input type="checkbox" id="empates" style="accent-color:var(--ink)" /> Resaltar municipios en empate (48–52%)
+    </label>
+
+    <div class="limites">
+      <b>Límites:</b> el modelo da el suelo estructural, no la coyuntura (sin encuestas).
+      El transporte a 2026 se valida con n=1. La sofisticación (EI, geografía) no supera al
+      modelo simple — resultado válido. Riesgo <b>outsider</b>: la transferencia histórica de
+      la derecha puede no replicarse con un candidato atípico; 2014 lo fallan ambos motores.
+      <span style="display:block;margin-top:9px;color:var(--ink-faint)">Pronóstico estadístico
+      independiente de <b>GeoAI LATAM</b> · <b>no</b> es resultado oficial de la Registraduría.</span>
+      <span style="display:block;margin-top:6px">Código abierto · reproducible ·
+      <a href="https://github.com/GeoAI-LATAM/PrediccionVuelta2Col" style="color:var(--ink-dim)">repositorio</a> ·
+      <a href="historia.html" style="color:var(--ink-dim)">metodología</a></span>
+    </div>
+  </aside>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+# =====================================================================================
+# RÚBRICA DE BLOQUES IDEOLÓGICOS Y ENDOSOS DE SEGUNDA VUELTA  (insumo de lp_apriori)
+# =====================================================================================
+# ESTADO: 🟡 BORRADOR para validación conjunta. Asignación EDITORIAL — carga el supuesto
+#         de transporte (el riesgo declarado del proyecto). Cada celda con fuente.
+#
+# Bloques: izquierda | centro | derecha  (eje simplificado; declarar la simplificación)
+# Endoso : finalista al que tiende el electorado del candidato eliminado en R2.
+# peso   : confianza del endoso en [0,1] como proporción a priori para lp_apriori:
+#            0.85–0.95 = endoso explícito y disciplinado (partido cohesionado)
+#            0.55–0.75 = endoso/tendencia clara pero electorado no del todo disciplinado
+#            0.0       = sin endoso → se deja libre (voto dividido / blanco), NO se fuerza a priori
+#
+# VALIDACIÓN CRUZADA: los endosos históricos predicen las matrices EI estimadas
+#   (Vargas Lleras→Santos 69% obs; Sanín→Santos 76%; Fico→Hernández 90%; Fajardo→blanco).
+#   Esto da confianza a la rúbrica antes de transportarla a 2026.
+
+rubrica_notas: >
+  El eje izq/centro/der es una simplificación deliberada. "Santos" es un caso límite:
+  derecha-coalición en 2010 (Unidad Nacional, heredero de Uribe) y centro-derecha en 2014
+  (santismo de la paz vs uribismo). Se codifica por su posición RELATIVA al otro finalista.
+  "Hernández 2022" es derecha-populista anti-establishment, no derecha tradicional.
+
+elecciones:
+
+  2010_R2:   # Santos (UN) vs Mockus (Verde) — Santos ganó 69%
+    finalistas: {ganador: "JUAN MANUEL SANTOS", retador: "ANTANAS MOCKUS"}
+    eliminados:
+      "GERMAN VARGAS LLERAS": {bloque: derecha,   endoso: "JUAN MANUEL SANTOS", peso: 0.70, fuente: "Cambio Radical→Santos (Unidad Nacional)", obs_EI: 0.695}
+      "NOEMI SANIN":          {bloque: derecha,   endoso: "JUAN MANUEL SANTOS", peso: 0.75, fuente: "Conservador→Santos", obs_EI: 0.757}
+      "RAFAEL PARDO":         {bloque: centro,    endoso: "JUAN MANUEL SANTOS", peso: 0.70, fuente: "Liberal→Santos", obs_EI: 0.743}
+      "GUSTAVO PETRO":        {bloque: izquierda, endoso: "ninguno",            peso: 0.0,  fuente: "sin endoso; voto dividido", obs_EI: "44 Santos/37 Mockus"}
+
+  2014_R2:   # Santos vs Zuluaga (CD) — Santos ganó 53% (remontada)
+    finalistas: {ganador: "JUAN MANUEL SANTOS CALDERON", retador: "OSCAR IVAN ZULUAGA"}
+    eliminados:
+      "ENRIQUE PENALOSA":     {bloque: centro,    endoso: "JUAN MANUEL SANTOS CALDERON", peso: 0.80, fuente: "Verde/Peñalosa→Santos (proceso de paz)", obs_EI: 0.952}
+      "CLARA LOPEZ":          {bloque: izquierda, endoso: "JUAN MANUEL SANTOS CALDERON", peso: 0.70, fuente: "Polo/izquierda→Santos (paz)", obs_EI: 0.756}
+      "MARTHA LUCIA RAMIREZ": {bloque: derecha,   endoso: "OSCAR IVAN ZULUAGA",          peso: 0.70, fuente: "Conservador→Zuluaga", obs_EI: 0.786}
+
+  2018_R2:   # Duque (CD) vs Petro (izq) — Duque ganó 56%
+    finalistas: {ganador: "DUQUE", retador: "PETRO"}
+    eliminados:
+      "GERMAN VARGAS LLERAS": {bloque: derecha, endoso: "DUQUE",   peso: 0.65, fuente: "Cambio Radical→Duque (tácito)", obs_EI: 0.663}
+      "SERGIO FAJARDO":       {bloque: centro,  endoso: "ninguno", peso: 0.0,  fuente: "voto en blanco / sin endoso", obs_EI: "47 Petro/36 Duque/13 blanco"}
+
+  2022_R2:   # Petro (izq) vs Hernández (der-populista) — Petro ganó 50.4%
+    finalistas: {ganador: "GUSTAVO PETRO", retador: "RODOLFO HERNANDEZ"}
+    eliminados:
+      "FEDERICO GUTIERREZ": {bloque: derecha, endoso: "RODOLFO HERNANDEZ", peso: 0.85, fuente: "Fico→Hernández explícito", obs_EI: 0.905}
+      "SERGIO FAJARDO":     {bloque: centro,  endoso: "ninguno",           peso: 0.0,  fuente: "sin endoso; dividido/blanco", obs_EI: "79 Petro/19 blanco"}
+
+  # ----------------- OBJETIVO: a transportar -----------------
+  2026_R2:   # De la Espriella (der) vs Cepeda (izq) — 21-jun-2026
+    finalistas: {derecha: "ABELARDO DE LA ESPRIELLA", izquierda: "IVAN CEPEDA CASTRO"}
+    eliminados:
+      "PALOMA VALENCIA LASERNA": {bloque: derecha, endoso: "ABELARDO DE LA ESPRIELLA", peso: 0.85, fuente: "CD/Uribe oficial 13-abr-2026"}
+      "SERGIO FAJARDO":          {bloque: centro,  endoso: "ninguno",                  peso: 0.0,  fuente: "Fajardo no se pronunció (sin endoso)"}
+      # 'OTHERS' 2026 (~2.4%): mezcla; Alianza Verde→Cepeda, Conservador/Cambio Radical→Espriella.
+    apoyos_partido:
+      a_espriella: ["Centro Democrático", "Partido Conservador", "Cambio Radical (libertad)"]
+      a_cepeda:    ["Alianza Verde", "Comunes", "Partido del Trabajo"]
+      sin_endoso:  ["Claudia López", "Sergio Fajardo"]
+    # --- ASIMETRÍA DE RIESGO DE TRANSPORTE (validado en medios, 2026-06) ---
+    continuidad:
+      cepeda_izquierda:
+        riesgo: BAJO
+        razon: >
+          Cepeda = continuidad directa de Petro. Pacto Histórico unificado como partido único
+          (Polo+PCC+UP dic-2025, Progresistas dic-2025, Colombia Humana mar-2026 fusionados).
+          Ganó consulta interna 65%. La base de Petro 2022 mapea limpiamente → lealtad izquierda alta.
+        fuentes: ["CNN 2026-05-27 (Cepeda sucesor de Petro)", "Wikipedia Pacto Histórico (fusiones)"]
+      espriella_derecha:
+        riesgo: ALTO
+        razon: >
+          De la Espriella = ultraderecha OUTSIDER, no derecha tradicional/CD. Aunque recibió
+          endosos de CD/Uribe/Conservador, queda la incógnita de si la maquinaria de la derecha
+          tradicional transfiere su electorado con disciplina a un outsider. Aquí vive el n=1.
+    # Implicación: en el Monte Carlo, banda MÁS ancha en la transferencia de la derecha que de la izquierda.
+
+fuentes:
+  - "Wikipedia ES — Elecciones presidenciales de Colombia de 2026 (tabla de adhesiones)"
+  - "Infobae 2026-06-04 (encuesta: De la Espriella gana 2ª vuelta por poco)"
+  - "CNN Español 2026-06-01 (reacciones; Uribe→Espriella, Alianza Verde→Cepeda)"

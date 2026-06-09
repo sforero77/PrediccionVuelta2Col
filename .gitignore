@@ -1,0 +1,31 @@
+# --- Datos (no se versionan; se regeneran desde el crudo con un comando) ---
+data/raw/**
+data/interim/**
+data/processed/**
+!data/**/.gitkeep
+*.parquet
+*.geojson
+*.gdb/
+*.gpkg
+
+# --- Salidas / reportes pesados ---
+reportes/**/*.png
+reportes/**/*.html
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# --- R ---
+.Rhistory
+.RData
+.Rproj.user/
+
+# --- SO / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

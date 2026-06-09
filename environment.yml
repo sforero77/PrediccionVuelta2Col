@@ -1,0 +1,32 @@
+# Entorno reproducible para el pipeline de orquestación (Python).
+# Crear con:  conda env create -f environment.yml
+# Activar:    conda activate vuelta2col
+#
+# NOTA PROJ (trampa conocida en Windows): si PostGIS u otra instalación define
+# PROJ_LIB/PROJ_DATA apuntando a otra proj.db, geopandas/pyproj fallan al crear
+# EPSG:4326. El ingest limpia esas variables antes de importar geopandas.
+#
+# El núcleo de inferencia ecológica corre en R (lphom/ecolRxC/eiPack); el puente
+# rpy2 vs PyEI se decide en Fase 4 (ver docs/anexo_A_fundamento_metodologico.md).
+
+name: vuelta2col
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pandas>=2.0
+  - numpy>=1.24
+  - geopandas>=1.0
+  - pyarrow>=14
+  - shapely>=2.0
+  - pyproj>=3.6
+  - requests>=2.31
+  - statsmodels>=0.14
+  - pyyaml>=6.0
+  - matplotlib>=3.7
+  - esda          # PySAL: Moran/LISA (heredado del análisis previo)
+  - libpysal
+  - pip
+  - pip:
+      - h3>=4.0
+      - topojson>=1.7

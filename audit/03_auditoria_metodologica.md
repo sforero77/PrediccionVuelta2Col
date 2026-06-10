@@ -1,74 +1,81 @@
-# 03 · Auditoría metodológica
+# 03 · Auditoría metodológica · Ronda 2 (post-fix)
 
-> **Objetivo:** verificar que la cadena **dato crudo → modelo → mapa** respeta el protocolo
-> declarado (CRISP-DM con compuertas, dos capas, dos motores), que es **reproducible**, y que
-> el visor no rompe ninguna decisión cerrada (D1–D4, ADRs) ni cae en las trampas conocidas.
+> **Objetivo:** verificar que la cadena **parquet → export → mapa** respeta el protocolo (CRISP-DM
+> con compuertas, dos capas, dos motores), que es **reproducible desde el parquet de origen**, y
+> que el visor no rompe decisiones cerradas (D1–D4, ADRs) ni cae en las trampas conocidas.
 
-**Fuentes de verdad:** `AGENT.md`, `docs/anexo_A_fundamento_metodologico.md`,
-`docs/anexo_B_suite_validacion.md`, `docs/decisiones/ADR-*`, `reportes/auditoria_metodologica.md`.
+**Fuentes de verdad:** `AGENT.md`, `docs/anexo_A_fundamento_metodologico.md`, `docs/anexo_B_suite_validacion.md`,
+`docs/decisiones/ADR-*`, `reportes/`. **Origen del dato:** `salida/despliegue/pronostico_2026.parquet`.
 
-> **Estado:** ✅ revisado. **1 🔴 · 2 🟠 · 3 🟡.** La arquitectura se respeta en lo grande
-> (municipio como unidad, puestos como display), pero el visor **usa un framing PROHIBIDO**
-> (abstención "competidor"), **filtra un consulado** y **no cierra una compuerta de Fase 7**.
+> **Principio de esta ronda:** el parquet es la fuente única. El GeoJSON y toda cifra del front
+> deben regenerarse con `python -m src.despliegue.web_data`. Marcar cualquier dato que viva solo
+> en el front y no se derive del parquet.
+
+> **Estado R2:** ✅ revisado. **1 🔴 · 0 🟠 · 2 🟡.** La arquitectura y la trazabilidad mejoraron
+> mucho (subtítulo corregido, `web_data.py`, `fase7_visualizacion.md` cierra la compuerta). El
+> único bloqueante es la **integridad del artefacto en disco** (bytes nulos, espejo de 02-H1).
 
 ---
 
 ## A. Respeto a la arquitectura de dos capas
 
-- [~] El visor no llama "inferencia ecológica" al pronóstico 2026 en el cuerpo, **pero el subtítulo de `index.html:67` ("…inferencia ecológica sobre balotajes históricos") es ambiguo** y puede leerse como el método de 2026 (que es matriz asumida × R1, no EI) (ver H2).
-- [x] La EI se atribuye a la calibración sobre balotajes históricos (`historia.html:113` "Promediando los balotajes análogos (2018, 2022)").
-- [~] El scrollytelling distingue calibración de transporte de forma **implícita** (pasos 04 vs 07), pero **no dice explícitamente que la matriz se *asume* para 2026** ni que ahí está el riesgo n=1.
-- [x] No se afirma que la transferencia 2026 fue observada/medida ("Nadie lo observa directamente — el voto es secreto", `historia.html:77`).
+- [x] El subtítulo describe 2026 como **"matriz de transferencia histórica aplicada a la 1ª vuelta de 2026"** (`index.html:82`) — ya no "inferencia ecológica".
+- [x] La EI se atribuye a la **calibración** (2018, 2022) en `historia.html:119-120` y `web/README.md:34`.
+- [x] El paso 04 distingue calibración (n=2) de incertidumbre/transporte (n=4) explícitamente (`historia.html:120-122`).
+- [x] No se afirma que la transferencia 2026 fue observada ("el voto es secreto").
 
 ## B. Dos motores y el backtest
 
-- [~] El visor presenta el resultado del motor que el backtest seleccionó (empate → parsimonioso), **pero no es verificable desde el dato servido** cuál motor generó `pred_esp_r2` (EI-transporte vs parsimonioso producen ~52% ambos) (ver H4).
-- [x] No se presenta el EI-transporte como superior (`historia.html:129`, `index.html:93`).
-- [x] El mensaje "la sofisticación no supera al modelo simple" está presente y enmarcado como resultado válido.
+- [x] El visor presenta el resultado reconciliado al pronóstico desplegado (mediana 50.2, corrección de sesgo).
+- [~] `pred_esp_r2` **no trae metadato de motor**; el reporte dice parsimonioso pero el dato no lo etiqueta (ver H2).
+- [x] "La sofisticación no supera al modelo simple" presente (MAE 0.063 vs 0.066, `historia.html:137`).
 
-## C. Decisiones cerradas (NO reabrir) — ADRs y D1–D4
+## C. Decisiones cerradas (ADRs y D1–D4)
 
-- [x] **ADR-001:** la unidad de popups/estimación es **municipio**; no se presenta H3 ni puesto como unidad de pronóstico. (Nota: ADR-001 figura como "🟡 PROPUESTA — pendiente de confirmación", no ACEPTADA aún — `ADR-001:Estado`.)
-- [x] La capa "Puestos de votación" se rotula "**el dato crudo recolectado**" (`main.ts:21`), no como predicción a nivel puesto — respeta "puesto fuera de ruta crítica".
-- [x] **D1:** español-first, abierto, reproducible — reflejado en la UI.
-- [x] **D2/D3:** publicación pre-21-jun con la banda gestionando el riesgo reputacional.
-- [ ] **Elemento PROHIBIDO en la UI:** `main.ts:19` trata la abstención como **"el tercer competidor"**, exactamente lo vetado por `AGENT.md:28` y `anexo_A:59` ("turnout, no competidor") (ver H1).
+- [x] **ADR-001:** unidad = municipio; H3/puesto solo display.
+- [x] La capa "Puestos" se rotula "el dato crudo recolectado" (`main.ts:24`).
+- [x] **D1:** español-first, abierto, reproducible (reforzado con `setLocale("es")`).
+- [x] **D2/D3:** publicación pre-21-jun con la banda gestionando el riesgo.
+- [x] **Nada PROHIBIDO:** la abstención ya **no** se trata como "competidor" (`main.ts:22` reescrito) — verificado contra `AGENT.md:28`.
 
-## D. Reproducibilidad de los datos del visor
+## D. Reproducibilidad desde el parquet (clave de esta ronda)
 
-- [x] `web/README.md` documenta la regeneración (`salida/despliegue/pronostico_2026.parquet` → `python -m src.despliegue.geoparquet` + export); pasos plausibles (no ejecutados en esta auditoría).
-- [ ] **Datos hardcodeados en el front desincronizados del reporte:** la banda [37,67] del HTML/`README.md` no coincide con `fase5_6:32` [37.4–63.4] (ver H3 / eje 02-H3).
-- [~] La geometría simplificada (~300 m) se declara en `web/README.md`; no verifiqué que no altere la asignación municipio↔valor (requiere el parquet de origen).
-- [~] Semilla/determinismo: `limites_publicos.md:49` afirma "semilla fija"; no reproducible en esta auditoría (sin entorno Python del pipeline).
-- [x] `dist/data/*` es **idéntico** a `public/data/*` (md5 iguales en los 3 archivos) — el build sirve los mismos datos.
+- [x] Existe `src/despliegue/web_data.py` (creado 2026-06-09) y `web/README.md` documenta la regeneración.
+- [x] El filtro de exterior/`CONSULADOS` vive en `web_data.py` (per `fase7_visualizacion.md`); resultado verificado: 0 `CONSULADOS` en el GeoJSON.
+- [x] Cifras nacionales (50.2 / [37,63] / P=51) **derivadas del reporte** `fase5_6` y propagadas como single source of truth.
+- [~] Determinismo de dos regeneraciones: **no reverificado** (sin entorno Python del pipeline).
+- [~] Geometría ~300 m no altera la asignación: declarado, no reverificado.
+- [ ] **`dist/data` == `public/data` (md5 iguales) ✓ — pero AMBOS están corruptos** (relleno de bytes nulos); la igualdad md5 enmascara el defecto (ver H1).
 
-## E. Convenciones de datos (obligatorias del proyecto)
+## E. Convenciones de datos (obligatorias)
 
-- [x] Códigos territoriales **string con ceros a la izquierda** (`cod_mpio`, `dane`) preservados en el GeoJSON.
-- [x] CRS **EPSG:4326** (lon/lat verificados en rango Colombia: lon −77..−67, lat ~−4..13).
-- [x] **Coma decimal** convertida a float: `pred_esp_r2` etc. son números, no strings "52,3".
-- [~] Agrupación "Others (<~3%)": el popup **omite** una categoría "Otros" en 1ª vuelta (solo 4 candidatos), aceptable; no la duplica.
-- [x] Renormalización a válidos: `pred_esp_r2 + pred_cep_r2 = 100` exacto → ganador sobre válidos.
+- [x] Códigos territoriales string con ceros a la izquierda preservados.
+- [x] CRS **EPSG:4326** (extent en vivo: lon −79.5..−66.8, lat −4.2..12.5 ✓).
+- [x] Coma decimal → float (sin strings "52,3").
+- [~] El popup omite "Otros" en 1ª vuelta (solo 4 candidatos); aceptable, no los duplica.
+- [x] Renormalización a válidos: `pred_esp_r2 + pred_cep_r2 = 100` exacto.
 
 ## F. Trampas conocidas (no repetir)
 
-- [~] **Snapshot `mdhm`:** los R1 del visor deberían ser del preconteo final; no verificable desde el front (los reportes declaran "snapshot ACT ≈ final").
-- [x] **Conflicto PROJ:** el GeoJSON no muestra geometría corrupta (rangos lon/lat válidos).
-- [ ] **Consulados/exterior (`88xxx`):** **falla** — `88540 LUXEMBURGO / CONSULADOS` aparece como feature fantasma (datos null) en vez de excluirse (ver H1 / eje 02-H1).
-- [~] **Crosswalk 2018↔2026:** las 1.184 features válidas tienen valor sin huecos aparentes; no comparé el universo de municipios 2026 oficial.
+- [~] **Snapshot `mdhm`:** no verificable desde el front (reportes declaran "ACT ≈ final").
+- [x] **Conflicto PROJ:** geometría con rangos lon/lat válidos, sin corrupción.
+- [x] **Consulados/exterior (`88xxx`):** **excluidos** — 0 `CONSULADOS` / 0 `88xxx` en el GeoJSON (corregido respecto a R1).
+- [~] **Crosswalk 2018↔2026:** 1.121 features con valor, sin huecos aparentes; universo no contrastado contra la lista oficial DANE.
+- [~] **San Andrés / Providencia siguen presentes** (`cod 56001/56004`), **pero con `dane=null`** (no con 88001/88564) — presentes sí, pero sin DANE (ver 02-H2).
 
-## G. Trazabilidad y QA (suite del Anexo B)
+## G. Trazabilidad y QA (Anexo B)
 
-- [~] Compuertas 1–5: `reportes/validacion_compuertas.md` y `auditoria_metodologica.md` documentan reconciliación 10/10 (dif=0) y certificación 2–3%; no reauditadas aquí celda por celda.
-- [ ] **No existe un reporte de Fase 7 (visualización)** que cierre su propia compuerta; los hallazgos de estos audit deberían materializarse en uno (ver H5).
-- [x] Decisiones visibles ancladas a ADR/bibliografía (clusters, unidad municipio, prohibiciones).
-- [~] La auditoría de sesgos (`conciencia_metodologica.md`) está parcialmente reflejada: el visor omite los límites "outsider" y "cisne 2014" (eje 01-H7).
+- [~] Compuertas 1–5: documentadas en `validacion_compuertas.md`/`auditoria_metodologica.md`; no reauditadas celda a celda.
+- [x] El visor no introduce afirmaciones sin respaldo (cifras ancladas a `fase5_6`).
+- [x] Decisiones visibles ancladas a ADR/bibliografía.
+- [x] La auditoría de sesgos se refleja: el visor ahora incluye outsider y 2014.
+- [x] **`reportes/fase7_visualizacion.md` existe y marca la compuerta de Fase 7 como ✅ PASA** — corregido (era el hueco 03-H5 de R1).
 
 ## H. Integridad de la cadena en producción
 
-- [x] `npm run build` → `dist/` sirve los **mismos** datos que `public/data/` (verificado por md5).
-- [x] El `dist/` versionado corresponde a la corrida actual de `public/data/` (idénticos).
-- [~] No comparé el parquet de origen contra el GeoJSON publicado (sin entorno del pipeline); la cadena interna del GeoJSON es consistente (suma=100, banda contiene punto).
+- [~] El build `dist/` sirve los mismos bytes que `public/` (md5 iguales) — **incluyendo el relleno corrupto** (ver H1).
+- [~] Divergencia parquet ↔ GeoJSON: muestra interna consistente (suma=100, banda contiene punto); no contrastado contra el parquet directamente.
+- [~] `npx tsc --noEmit` limpio: **afirmado en `fase7_visualizacion.md`**, no reejecutado en esta auditoría.
 
 ---
 
@@ -76,11 +83,8 @@
 
 | # | Sev | Ubicación (archivo/reporte) | Hallazgo | Recomendación |
 |---|-----|------------------------------|----------|---------------|
-| 1 | 🔴 | `main.ts:19` + `pronostico_2026.geojson` idx 1160 | Doble violación metodológica: (a) la UI trata la abstención como **"tercer competidor"** — PROHIBIDO por `AGENT.md:28`/`anexo_A:59`; (b) un **consulado `88540`** se cuela como feature (datos null), justo la trampa "consulados/exterior" que el protocolo manda excluir. | (a) Reescribir el copy de abstención a "participación/legitimidad (descriptivo)". (b) Filtrar `88xxx`/exterior en el export del GeoJSON. |
-| 2 | 🟠 | `index.html:67` | El subtítulo "inferencia ecológica sobre balotajes históricos" puede leerse como el método del pronóstico 2026, contradiciendo la arquitectura (2026 = matriz asumida × R1 observado, no EI). | Reformular: "matriz de transferencia histórica aplicada a la 1ª vuelta de 2026". Reservar "inferencia ecológica" para la calibración. |
-| 3 | 🟠 | `index.html:76`, `web/README.md`, `historia.html:158` | Dato hardcodeado en el front **desincronizado del reporte de pronóstico**: banda [37,67] vs `fase5_6:32` IC95% [37.4–63.4]. Rompe la regla "la banda proviene de reportes, no hardcodeada". | Single source of truth: derivar la banda del parquet/CV y regenerar UI + docs juntos. |
-| 4 | 🟡 | `pronostico_2026.geojson` (`pred_esp_r2`) | No es verificable desde el dato servido si `pred_esp_r2` es el **parsimonioso desplegado** o el EI-transporte (el backtest manda parsimonioso). Falta trazabilidad columna→motor. | Añadir metadato/columna `motor` o documentar en `web/README.md` que `pred_esp_r2` = salida del parsimonioso (motor desplegado). |
-| 5 | 🟡 | `reportes/` (ausencia) | **No hay reporte de Fase 7 (visualización)** que cierre su compuerta, requerido por el protocolo de compuertas del Anexo B. | Crear `reportes/fase7_visualizacion.md` consolidando estos audit y marcando la compuerta. |
-| 6 | 🟡 | `docs/decisiones/ADR-001` | ADR-001 (unidad = municipio), base de toda la cadena, sigue en estado **"PROPUESTA — pendiente de confirmación"**, no ACEPTADA, pese a estar ya implementada en producción. | Cerrar formalmente el ADR-001 antes de publicar (coherencia entre "decisión cerrada" y su estado). |
+| 1 | 🔴 | `web/public/data/*.geojson`, `web/dist/data/*` (espejo de 02-H1) | La regeneración (`web_data.py` / post-proceso) dejó el GeoJSON con **429.469 bytes nulos** de relleno en disco, en public **y** dist. La cadena de producción (`dist/` → host estático) serviría el archivo corrupto → `JSON.parse` falla → mapa roto. Vite (dev) lo enmascara. La compuerta de Fase 7 marca "dist==public ✓" pero **no comprueba integridad del archivo**. | Escribir el GeoJSON con truncado (no `r+`); regenerar; añadir a la compuerta un check `tamaño_archivo == longitud_JSON` y un `JSON.parse` de humo sobre el `dist/` final. |
+| 2 | 🟡 | `pronostico_2026.geojson` (sin columna `motor`) | No es trazable desde el dato cuál motor (parsimonioso vs EI-transporte) generó `pred_esp_r2`; el reporte lo dice, el archivo no. | Añadir `motor` o una nota en `web/README.md`/cabecera del GeoJSON. |
+| 3 | 🟡 | `docs/decisiones/ADR-001` | ADR-001 (unidad = municipio), base de toda la cadena, sigue en estado **"PROPUESTA — pendiente de confirmación"** pese a estar implementado en producción. | Cerrar formalmente el ADR-001 (y el ADR-002) antes de publicar. |
 
-**Resumen del eje:** la metodología se respeta en lo estructural (municipio como unidad, puestos como display, suma a válidos, EI solo en calibración), pero el visor **reintroduce un framing explícitamente prohibido** y **filtra un consulado**, además de servir una banda no trazable y carecer de reporte de Fase 7. H1 bloquea.
+**Resumen del eje:** la metodología quedó **bien cerrada**: arquitectura correcta, exterior excluido, framing prohibido eliminado, y por primera vez existe el reporte de Fase 7 que cierra la compuerta. El único bloqueante es **operacional** (artefacto de datos corrupto en disco, H1), no de método.

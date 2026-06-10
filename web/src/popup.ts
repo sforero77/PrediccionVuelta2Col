@@ -42,9 +42,10 @@ function grafico(a: Record<string, any>): HTMLElement {
   const lo = +a.pred_lo || 0, hi = +a.pred_hi || 0;
   cont.append(rotulo("Pronóstico 2ª vuelta (cuota De la Espriella)"));
   const split = el("div", "position:relative;height:22px;border-radius:6px;overflow:hidden;display:flex;font-family:ui-monospace,monospace;font-size:10.5px");
+  const espR = Math.round(esp), cepR = 100 - espR;   // redondeo complementario: siempre suman 100%
   split.append(
-    el("div", `width:${esp}%;background:${C.der};color:#fff;display:flex;align-items:center;padding-left:6px`, `${esp.toFixed(0)}%`),
-    el("div", `width:${cep}%;background:${C.izq};color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:6px`, `${cep.toFixed(0)}%`),
+    el("div", `width:${esp}%;background:${C.der};color:#fff;display:flex;align-items:center;padding-left:6px`, `${espR}%`),
+    el("div", `width:${cep}%;background:${C.izq};color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:6px`, `${cepR}%`),
   );
   cont.appendChild(split);
   // banda de confianza (lo–hi) bajo la barra
@@ -56,7 +57,7 @@ function grafico(a: Record<string, any>): HTMLElement {
   cont.appendChild(bandWrap);
   const degenerada = lo <= 0 || hi >= 100;
   cont.append(el("div", "font-size:10.5px;color:#9a948a;margin-top:8px",
-    "Rango = banda 95% (n=4 balotajes). La línea central es el 50%." +
+    "Rango = incertidumbre de la transferencia aquí (Monte Carlo 95%); la banda nacional es más amplia. La línea central es el 50%." +
     (degenerada ? " Banda al máximo: municipio pequeño, incertidumbre extrema." : "")));
   // Accesibilidad: la gráfica es decorativa para lectores de pantalla salvo este resumen.
   cont.setAttribute("role", "img");
@@ -79,7 +80,7 @@ export function popupRico() {
         // la carrera es incierta aunque el punto esté lejos (coherente con 'lectura').
         "var p=$feature.pred_esp_r2; var lo=$feature.pred_lo; var hi=$feature.pred_hi;" +
         "var cruza=(lo<50 && hi>50); var m=Abs(p-50)*2;" +
-        "When(cruza && m<8,'muy reñida', cruza,'incierta (la banda cruza el 50%)', m<25,'cómoda','holgada')" },
+        "When(cruza && m<8,'muy repartida', cruza,'incierta (la banda cruza el 50%)', m<25,'cómoda','holgada')" },
       { name: "lectura", title: "lectura", expression:
         // p>=50 (no p>50) para empatar el desempate con el campo ganador_pred del dato (50.0 → Espriella).
         "var p=$feature.pred_esp_r2; var lo=$feature.pred_lo; var hi=$feature.pred_hi;" +
@@ -88,7 +89,7 @@ export function popupRico() {
     ],
     content: [
       { type: "text", text:
-        "<span style='color:#cbb'>{expression/lectura}.</span> Carrera <b>{expression/comp}</b>. " +
+        "<span style='color:#cbb'>{expression/lectura}.</span> Transferencia <b>{expression/comp}</b>. " +
         "Cluster: <b>{cluster_label}</b> · Abstención: <b>{abstencion_pct}%</b>." },
       new CustomContent({ outFields: ["*"], creator: (e: any) => grafico((e?.graphic?.attributes) || (e?.attributes) || {}) }),
     ],

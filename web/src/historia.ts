@@ -41,6 +41,14 @@ fetch("data/matrices.json").then((r) => r.json()).then((d) => {
   renderMtx("mtx-der", d.cluster_der);
 }).catch(() => {});
 
+// cifras nacionales desde resumen.json (derivado del parquet CV); fallback = valores en el HTML
+fetch("data/resumen.json").then((r) => r.json()).then((r) => {
+  const set = (id: string, v: any) => { const e = document.getElementById(id); if (e) e.textContent = String(v); };
+  set("h-punto", r.punto); set("h-pwin", r.p_victoria); set("h-pcep", 100 - r.p_victoria);
+  set("h-lo", Math.round(r.lo)); set("h-hi", Math.round(r.hi));
+  set("h-lo2", Math.round(r.lo)); set("h-hi2", Math.round(r.hi));
+}).catch(() => {});
+
 // --- scrollytelling: cada paso cambia la vista del mapa ---
 function observar() {
   const steps = Array.from(document.querySelectorAll<HTMLElement>(".step"));

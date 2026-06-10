@@ -43,18 +43,34 @@ function montarPanel() {
   lee.innerHTML = `<b>Cómo se lee:</b> ${VISTAS[0].lee}`;
 }
 
-async function resumen() {
+type Resumen = { punto: number; lo: number; hi: number; p_victoria: number; n_balotajes: number };
+const RESUMEN_FALLBACK: Resumen = { punto: 50.2, lo: 37, hi: 63, p_victoria: 51, n_balotajes: 4 };
+
+// Lee resumen.json (derivado del parquet CV) y puebla las cifras del veredicto. Si falla, deja
+// los valores horneados en el HTML. Devuelve el resumen para usarlo en el resumen nacional.
+async function cargarResumen(): Promise<Resumen> {
+  try {
+    const r = (await fetch("data/resumen.json").then((x) => x.json())) as Resumen;
+    const set = (id: string, v: any) => { const e = document.getElementById(id); if (e) e.textContent = String(v); };
+    set("v-punto", r.punto); set("v-pwin", r.p_victoria); set("v-pcep", 100 - r.p_victoria);
+    set("v-lo", Math.round(r.lo)); set("v-hi", Math.round(r.hi)); set("v-n", r.n_balotajes);
+    return r;
+  } catch { return RESUMEN_FALLBACK; }
+}
+
+async function resumen(r: Resumen) {
   const el = document.getElementById("resumen")!;
+  const lo = Math.round(r.lo), hi = Math.round(r.hi);
   try {
     const total = await capa.queryFeatureCount();
     const esp = await capa.queryFeatureCount({ where: "pred_esp_r2 > 50" } as any);
     // NO mostramos el promedio simple de municipios (≈56%): sobrerrepresenta lo rural pro-Espriella.
-    // El número nacional es la mediana del pronóstico desplegado (CV, corregido por sesgo): 50.2%.
+    // El número nacional es la mediana del pronóstico desplegado (CV, corregido por sesgo).
     el.innerHTML =
       `De la Espriella lidera en <b style="color:var(--ink)">${esp}</b> de ${total} municipios ` +
       `<span style="color:var(--ink-faint)">— pero ganar municipios ≠ ganar votos: el voto se concentra en las ciudades.</span><br>` +
-      `Cuota nacional <b style="color:var(--ink)">50.2%</b> (mediana del pronóstico) · ` +
-      `<span style="color:var(--ink-faint)">empate técnico — banda 95% [37%, 63%], P(victoria) 51%.</span>`;
+      `Cuota nacional <b style="color:var(--ink)">${r.punto}%</b> (mediana del pronóstico) · ` +
+      `<span style="color:var(--ink-faint)">empate técnico — banda 95% [${lo}%, ${hi}%], P(victoria) ${r.p_victoria}%.</span>`;
   } catch { el.textContent = "—"; }
 }
 
@@ -91,7 +107,7 @@ function start() {
   m.add(capa); m.add(puestos); puestos.visible = false;
   if (mapEl.view?.ui) mapEl.view.ui.components = [];   // limpiar UI por defecto (zoom oculto tras el panel)
   montarPanel(); buscador(); empatesToggle();
-  capa.when(() => resumen());
+  cargarResumen().then((r) => capa.when(() => resumen(r)));
 }
 if (mapEl.ready) start();
 else mapEl.addEventListener("arcgisViewReadyChange", () => mapEl.ready && start(), { once: true });

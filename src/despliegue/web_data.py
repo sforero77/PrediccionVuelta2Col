@@ -11,6 +11,10 @@ Uso: python -m src.despliegue.web_data
 """
 from __future__ import annotations
 import os, sys, json
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # consola Windows cp1252 → no tumba prints unicode
+except Exception:
+    pass
 _proj = os.path.join(sys.prefix, "Library", "share", "proj")
 if os.path.isfile(os.path.join(_proj, "proj.db")):
     os.environ["PROJ_DATA"] = _proj; os.environ["PROJ_LIB"] = _proj
@@ -43,6 +47,49 @@ def matriz_media(patron):
     return (sub * 100).round(0).astype(int).values.tolist()
 
 
+TRANS = Path("data/interim/transporte")
+
+
+def banda_municipal(g):
+    """pred_lo/pred_hi por municipio = banda de COMPOSICIÓN del Monte Carlo, anclada al punto
+    desplegado (garantiza lo ≤ punto ≤ hi). Refleja la incertidumbre de TRANSFERENCIA en este
+    municipio (matriz histórica + endoso Paloma + turnout): más voto en bloques que se reparten
+    (eliminados de derecha, Fajardo, Others) → banda más ancha. Anchos asimétricos del MC.
+
+    NO incluye el error OOS/analogía nacional (esa es la banda más amplia del veredicto). Por
+    diseño, las bandas municipales son más estrechas que la banda nacional [37,63].
+    Fallback ±BANDA plano si falta el artefacto del MC.
+    """
+    muni = TRANS / "montecarlo_muni_2026.parquet"
+    g["cod_mpio"] = g["cod_mpio"].astype(str)
+    if muni.exists():
+        mc = pd.read_parquet(muni); mc["cod_mpio"] = mc["cod_mpio"].astype(str)
+        mc["lo_w"] = (mc["mc_med"] - mc["mc_lo"]).clip(lower=0)    # ½-ancho inferior (MC)
+        mc["hi_w"] = (mc["mc_hi"] - mc["mc_med"]).clip(lower=0)    # ½-ancho superior (MC)
+        g = g.merge(mc[["cod_mpio", "lo_w", "hi_w"]], on="cod_mpio", how="left")
+        g["lo_w"] = g["lo_w"].fillna(BANDA); g["hi_w"] = g["hi_w"].fillna(BANDA)
+        print(f"banda municipal: composición (MC transferencia) · ancho medio="
+              f"{(g['lo_w'] + g['hi_w']).mean():.1f}pp")
+    else:
+        g["lo_w"] = BANDA; g["hi_w"] = BANDA
+        print("banda municipal: FALLBACK ±15 plano (falta montecarlo_muni)")
+    g["pred_lo"] = (g["pred_esp_r2"] - g["lo_w"]).clip(0, 100).round(1)
+    g["pred_hi"] = (g["pred_esp_r2"] + g["hi_w"]).clip(0, 100).round(1)
+    return g.drop(columns=["lo_w", "hi_w"])
+
+
+def escribir_resumen():
+    """resumen.json nacional desde la distribución CV corregida (fuente única para el front)."""
+    cv = pd.read_parquet(TRANS / "pronostico_2026_cv.parquet")["share_R"].values
+    pwin = float((cv > 0.5).mean())
+    ql, qm, qh = (np.quantile(cv, [0.025, 0.5, 0.975]) * 100)
+    r = {"punto": round(float(qm), 1), "lo": round(float(ql), 1), "hi": round(float(qh), 1),
+         "p_victoria": int(round(100 * pwin)), "n_balotajes": 4,
+         "motor": "parsimonioso (transporte calibrado por CV)"}
+    json.dump(r, open(WEB / "resumen.json", "w", encoding="utf-8"), ensure_ascii=False)
+    print(f"resumen nacional: {r}")
+
+
 def main():
     WEB.mkdir(parents=True, exist_ok=True)
 
@@ -67,10 +114,12 @@ def main():
     json.dump(mats, open(WEB / "matrices.json", "w", encoding="utf-8"))
     print("matrices: nacional / cluster izq (CL0) / cluster der (CL4)")
 
+    # 2b) resumen nacional (single source of truth para las cifras del front)
+    escribir_resumen()
+
     # 3) pronóstico por municipio con banda (regenera el geojson principal con lo/hi)
     g = gpd.read_parquet("salida/despliegue/pronostico_2026.parquet")
-    g["pred_lo"] = (g["pred_esp_r2"] - BANDA).clip(0, 100).round(1)
-    g["pred_hi"] = (g["pred_esp_r2"] + BANDA).clip(0, 100).round(1)
+    g = banda_municipal(g)            # pred_lo/pred_hi por municipio (MC ⊕ común OOS, anclado al punto)
     for c in ["esp_r1", "cep_r1", "paloma_r1", "fajardo_r1", "pred_esp_r2", "pred_cep_r2", "abstencion_pct"]:
         g[c] = g[c].round(1)
     g["geometry"] = g.geometry.simplify(0.003)
@@ -83,9 +132,21 @@ def main():
     g = g[(g["dep_nombre"] != "CONSULADOS") & (g["cod_mpio"].astype(str) != "empty")
           & g["pred_esp_r2"].notna()]
     print(f"exterior/placeholder excluidos: {n0 - len(g)} (quedan municipios colombianos)")
-    g.to_file(WEB / "pronostico_2026.geojson", driver="GeoJSON")
-    print(f"pronóstico: {len(g)} municipios con banda lo/hi")
-    print("✔ artefactos web en web/public/data/")
+    # Escritura robusta: GDAL/to_file puede dejar RELLENO DE BYTES NULOS al sobrescribir un archivo
+    # más grande (Windows) → JSON válido en dev (Vite lo tolera) pero roto en un host estático.
+    # Escribimos a un temporal NUEVO y reemplazamos atómicamente; luego verificamos integridad.
+    out = WEB / "pronostico_2026.geojson"
+    tmp = out.with_suffix(".geojson.tmp")
+    if tmp.exists():
+        tmp.unlink()
+    g.to_file(tmp, driver="GeoJSON")
+    os.replace(tmp, out)                                  # reemplazo atómico (trunca el destino)
+    raw = out.read_bytes()
+    assert b"\x00" not in raw, "GeoJSON con bytes nulos tras escribir"
+    json.loads(raw.decode("utf-8"))                       # parseo estricto (falla si hay basura)
+    assert len(raw) == out.stat().st_size, "tamaño de archivo != contenido"
+    print(f"pronóstico: {len(g)} municipios con banda lo/hi · {len(raw):,} bytes (íntegro)")
+    print("[ok] artefactos web en web/public/data/")
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ export const fill = (c: number[]) => new SimpleFillSymbol({ color: c, outline: l
 
 export const rPronostico = new ClassBreaksRenderer({
   field: "pred_esp_r2",
-  defaultSymbol: fill([120, 120, 120, 0.6]),
+  // sin defaultSymbol: los cortes 0–100 cubren todo el rango; evita la clase "others" vacía en la leyenda
   classBreakInfos: [
     { minValue: 0, maxValue: 42, symbol: fill([...DIVERG.izqFuerte, 0.9]), label: "Cepeda fuerte (<42%)" },
     { minValue: 42, maxValue: 48, symbol: fill([...DIVERG.izqMedio, 0.85]), label: "Cepeda (42–48%)" },

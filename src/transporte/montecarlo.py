@@ -28,7 +28,7 @@ FACTOP = Path("data/interim/prep/fact_opciones_municipio.parquet")
 SEED = 20260608
 
 
-def margenes_2026() -> np.ndarray:
+def margenes_2026() -> pd.DataFrame:
     fo = pd.read_parquet(FACTOP)
     g = fo[fo["eleccion_id"] == "2026_R1"].copy()
     g["rol"] = g["opcion"].map(ROL_2026); g = g[g["rol"].notna()]
@@ -36,7 +36,7 @@ def margenes_2026() -> np.ndarray:
     for r in ROW_ROLES:
         if r not in piv.columns:
             piv[r] = 0.0
-    return piv[ROW_ROLES].astype(float).values            # muni × ROW
+    return piv[ROW_ROLES].astype(float)                   # muni × ROW (índice = cod_mpio)
 
 
 def renorm_filas(M):
@@ -56,7 +56,9 @@ def main():
     iIZQ, iDER = COL_ROLES.index("FIN_IZQ"), COL_ROLES.index("FIN_DER")
     rDER, rELIMD = ROW_ROLES.index("FIN_DER"), ROW_ROLES.index("ELIM_DER")
 
-    marg = margenes_2026()                        # muni × ROW
+    marg_df = margenes_2026()                     # muni × ROW (índice cod_mpio)
+    marg = marg_df.values
+    cods = marg_df.index.astype(str).to_numpy()
     masa = marg.sum(axis=0); masa_tot = masa.sum()
 
     # ruido per-celda base (bootstrap ~4pp) + inflación asimétrica derecha
@@ -64,6 +66,7 @@ def main():
     sd_base[rDER, :] *= 1.8; sd_base[rELIMD, :] *= 1.8      # outsider: más incertidumbre
 
     shares = np.empty(N)
+    shares_muni = np.empty((N, marg.shape[0]))
     for s in range(N):
         # 1) analogía: convexa entre B18/B22 con extrapolación moderada
         a = rng.uniform(-0.15, 1.15)
@@ -81,12 +84,21 @@ def main():
               ROW_ROLES.index("OTHERS")]] *= rng.uniform(0.85, 1.15)
         # aplicar (einsum, sin BLAS)
         pred = np.einsum("ij,jk->ik", m, M, optimize=False)
-        der = pred[:, iDER].sum(); izq = pred[:, iIZQ].sum()
+        pm_d = pred[:, iDER]; pm_i = pred[:, iIZQ]
+        der = pm_d.sum(); izq = pm_i.sum()
         shares[s] = der / (der + izq)
+        shares_muni[s] = pm_d / np.maximum(pm_d + pm_i, 1e-9)   # cuota por municipio en esta iteración
 
     p_der = float((shares > 0.5).mean())
     q = np.quantile(shares, [0.025, 0.05, 0.5, 0.95, 0.975]) * 100
+    # BANDA POR MUNICIPIO: cuantiles de la distribución MC en cada municipio. La anchura refleja la
+    # incertidumbre impulsada por la composición de 1ª vuelta (un municipio cargado en bloques inciertos
+    # —eliminados de derecha, Fajardo, Others— sale más ancho). Correlacionada entre municipios por la
+    # matriz común muestreada (es correcto: la duda dominante —qué matriz histórica aplica— golpea a todos).
+    qm = np.quantile(shares_muni, [0.025, 0.5, 0.975], axis=0) * 100
     OUT.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({"cod_mpio": cods, "mc_lo": qm[0].round(1), "mc_med": qm[1].round(1),
+                  "mc_hi": qm[2].round(1)}).to_parquet(OUT / "montecarlo_muni_2026.parquet", index=False)
     pd.DataFrame({"share_DER": shares}).to_parquet(OUT / "montecarlo_2026.parquet", index=False)
     print(f"=== MONTE CARLO 2026 (N={N}) ===")
     print(f"P(De la Espriella gana) = {100*p_der:.0f}%   |   P(Cepeda gana) = {100*(1-p_der):.0f}%")

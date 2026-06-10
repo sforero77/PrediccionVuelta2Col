@@ -78,7 +78,56 @@ enlaces a repo/metodología (01-H8). `historia.html`: "p>0.3" → "MAE 0.063 vs 
 - [x] Accesibilidad: contraste AA en texto pequeño, ARIA en gráficas, reduced-motion, locale es.
 - [x] Responsive móvil (panel hoja inferior, buscador acotado, safe-area).
 - [x] `npx tsc --noEmit` limpio (exit 0); `dist/data` == `public/data`.
+- [x] **Integridad del GeoJSON:** sin bytes nulos, JSON estricto parseable, `tamaño == len(contenido)`.
 - [ ] Verificación visual en navegador + dispositivo móvil real (a cargo del usuario).
 - [ ] Confirmar URL del repositorio en los enlaces.
 
 **Veredicto de la compuerta:** ✅ **PASA** (pendiente solo verificación visual del usuario y URL del repo).
+
+---
+
+## Adenda · Ronda 2 (re-auditoría post-fix)
+
+Re-auditoría con la app en vivo. Los fixes de la ronda 1 se confirmaron; apareció **1 bloqueante
+nuevo introducido por la regeneración de datos** y se resolvió.
+
+| Hallazgo R2 | Sev | Detalle | Resolución |
+|---|-----|---------|------------|
+| 02-H1 / 03-H1 | 🔴 | **GeoJSON con relleno de bytes nulos:** `g.to_file()` de GDAL, al sobrescribir un archivo más grande en Windows, dejaba ~429 KB de `\x00` tras el JSON válido. Vite lo tolera (sirve solo los bytes limpios) pero un host estático (nginx/Pages/S3) serviría el crudo → `JSON.parse` falla → **mapa roto en producción**. | `web_data.py`: escritura a temporal nuevo + `os.replace` atómico + **aserción de integridad** (sin nulls, JSON parseable, tamaño==contenido). **Los 3 artefactos se regeneraron desde el parquet** (`python -m src.despliegue.web_data`) y se reconstruyó `dist/` (`npm run build`): `public` y `dist` íntegros (1.821.991 B, 0 nulls, 1.121 feats), md5 idénticos. |
+| 02-H2 | 🟡 | 2 features (San Andrés isla `56001`, Providencia `56004`) con `dane=null`. | **Upstream:** asignar DANE 88001/88564 en `src/prep/crosswalk_territorial.py` (la fuente es el parquet; no se parchea el GeoJSON servido). Pendiente. |
+| 02-H3 | 🔵 | La leyenda mostraba una clase "others" (defaultSymbol) que ninguna feature usa. | `capa.ts`: eliminado `defaultSymbol` de `rPronostico` (los cortes 0–100 cubren todo). |
+| 02-H4 | 🔵 | El split del popup podía mostrar 101% con cuotas `x.5`. | `popup.ts`: redondeo complementario (`cepR = 100 - round(espR)`). |
+| 04 / 05 | 🟡 | Pasada en **móvil real** y **simulador de daltonismo** no cubierta (viewport no bajó de ~1920px). | Pendiente del usuario (dispositivo/DevTools). |
+
+## Adenda · Cierre "todo desde el parquet"
+
+Se eliminó el último flanco hardcodeado. Ahora **el 100% de las cifras del visor se generan desde el
+parquet** con `python -m src.despliegue.web_data`:
+
+- **`resumen.json`** (nacional): `web_data.py` lo deriva de `pronostico_2026_cv.parquet` (la distribución
+  CV corregida) → punto 50.2 / [37.4, 63.4] / P=51. El front (`main.ts`, `historia.ts`) lo lee con
+  **fallback** a los valores horneados en el HTML. Si el modelo recalcula, el visor se actualiza solo.
+- **Banda por municipio** (`pred_lo`/`pred_hi`): se reemplazó el **±15 plano** por una banda derivada del
+  **Monte Carlo por municipio** (`montecarlo.py` ahora emite `montecarlo_muni_2026.parquet`). El MC ya
+  calculaba la cuota por municipio en cada iteración y la descartaba con `.sum()`.
+
+### Decisión metodológica (resuelta por el modelador)
+
+La banda municipal responde **"¿cuán incierta es la TRANSFERENCIA en este municipio?"** — distinta de
+la banda nacional del veredicto ("¿cuán incierto es el resultado país?", que incluye el error
+OOS/analogía). Decisión adoptada: **solo composición** (`banda_municipal()` en `web_data.py`):
+
+> **pred_lo/pred_hi = anchos asimétricos del Monte Carlo por municipio** (matriz histórica + endoso
+> Paloma + turnout), anclados al punto desplegado.
+
+- Validado estadísticamente: el ancho correlaciona **+0.65** con el voto en bloques que se reparten
+  (eliminados de derecha, Fajardo, Others) → composición-driven, no arbitrario.
+- Por diseño **más estrecha que la banda nacional [37,63]**: NO incluye el error OOS/analogía (ese
+  vive en el veredicto). El popup lo etiqueta ("la banda nacional es más amplia").
+- Anclado al punto → `lo ≤ punto ≤ hi` garantizado (0 violaciones en 1.121). Ancho real 10.4–22.2pp.
+- Ejemplos: LA VICTORIA (0% eliminados, transferencia segura) → estrecha; MARQUETALIA (43%
+  eliminados) → ancha.
+
+(Se evaluó y descartó combinar en cuadratura con el error OOS común: reproduciría la banda nacional
+por municipio pero mezclaría dos preguntas distintas. La opción elegida mantiene la banda municipal
+como medida limpia de incertidumbre de transferencia local.)

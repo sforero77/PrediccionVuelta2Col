@@ -104,18 +104,15 @@
     #leyenda .esri-legend__layer-cell--info{white-space:normal;overflow-wrap:anywhere}
     /* móvil: GAVETA inferior — peek (solo el handle) + tap para abrir; el mapa queda libre */
     @media (max-width:640px){
-      #panel{top:auto;bottom:0;left:0;right:0;width:auto;max-width:none;max-height:84dvh;
+      #panel{top:auto;bottom:0;left:0;right:0;width:auto;max-width:none;
+        max-height:85vh;max-height:85dvh;   /* vh = fallback si el navegador no soporta dvh */
         border-radius:18px 18px 0 0;padding:0 16px max(16px,env(safe-area-inset-bottom));overflow:hidden;
-        display:flex;flex-direction:column;
         animation:none;transform:translateY(calc(100% - 54px - env(safe-area-inset-bottom)));
         transition:transform .34s cubic-bezier(.2,.7,.2,1)}
-      #panel.abierto{transform:translateY(0);overflow-y:auto}
-      /* el selector de MAPAS sube arriba del veredicto: al abrir la gaveta se ve de inmediato,
-         sin tener que hacer scroll por encima del veredicto (que es alto) */
-      #sheet-handle{order:-10}
-      .seclabel{order:-9;margin:6px 0 8px}   /* "Mapas" */
-      #views{order:-8;margin-bottom:6px}
-      /* el resto (kicker, título, veredicto, resumen, límites) queda en orden del DOM, debajo */
+      /* abierto: scroll robusto — touch-action:pan-y evita que el mapa capture el gesto;
+         overscroll-behavior:contain corta el scroll-chaining al mapa */
+      #panel.abierto{transform:translateY(0);overflow-y:auto;-webkit-overflow-scrolling:touch;
+        overscroll-behavior:contain;touch-action:pan-y}
       #sheet-handle{display:flex;flex-direction:column;gap:7px;align-items:stretch;position:sticky;top:0;z-index:2;
         background:var(--panel);width:100%;border:none;padding:9px 0 11px;cursor:pointer;font-family:var(--fb)}
       #sheet-handle .grab{width:38px;height:4px;border-radius:3px;background:rgba(243,239,231,.28);align-self:center}

@@ -1,0 +1,161 @@
+# Parametrización de elecciones (año / ronda / nivel).
+# El pipeline NO hardcodea códigos ni rutas: lee de aquí.
+# Sumar un año o cambiar de nivel debe ser editar este archivo, no reescribir código.
+#
+# ESTADO: 2026-R1 confirmado y ya ingerido en el proyecto previo
+# (ELECCIONES2026PrimeraV). Las fuentes históricas están PENDIENTES de
+# descubrir/confirmar EN CONJUNTO (no asumir endpoints).
+
+convenciones:
+  crs_disco: "EPSG:4326"
+  crs_area: "EPSG:9377"
+  codigos: "string con ceros a la izquierda (nunca int)"
+  decimal: "coma colombiana -> float"
+  umbral_others: 0.03          # candidatos < ~3% se agrupan en 'Others' (mismo umbral en todas)
+  unidad_estimacion: "municipio"   # ruta crítica EI. H3 es SOLO display. Ver ADR-001.
+
+# Unidad objetivo del pronóstico
+objetivo:
+  anio: 2026
+  ronda: 2
+  fecha: "2026-06-21"
+  candidatos_finalistas:
+    - {codcan_r1: "1", nombre: "Iván Cepeda Castro", bloque: "izquierda"}
+    - {codcan_r1: "4", nombre: "Abelardo De la Espriella", bloque: "derecha"}
+
+elecciones:
+  # --- Ya disponible (proyecto previo) ---
+  - id: "2026_R1"
+    anio: 2026
+    ronda: 1
+    nivel: "municipio"
+    estado: "ingerido"
+    fuente:
+      tipo: "registraduria_spa_2026"
+      base: "https://resultados.registraduria.gov.co"
+      snapshot: "ACT"
+      cargo: "PR"
+      resultados: "/json/{snapshot}/{cargo}/{amb}.json"
+      geometria: "/maps/{amb}.geojson"
+    notas: "snapshot final verificado (mdhm 2026-05-31); 13 candidatos; 1121 mun reales + consulados 88xxx"
+
+  # --- Ruta crítica histórica: INGERIDA (MMV Mesa a Mesa, datos abiertos Registraduría) ---
+  # Formato MMV nivel mesa -> agregado a municipio por src/model/unificar_historico.py
+  # Códigos DIVIPOL Registraduría (mismos que 2014; NO DANE). cp1252 (2022) / xlsx (2018).
+  - id: "2018_R1"
+    anio: 2018
+    ronda: 1
+    nivel: "municipio"
+    estado: "ingerido"
+    fuente:
+      tipo: "mmv_xlsx"
+      path: "data/raw/historico/2018_R1/MMV_NACIONAL_PRESIDENTE_2018_1v.xlsx"
+      hoja_datos: "MMV ESCRUTINIO FINAL"
+      hoja_divipol: "DIVIPOL"   # nombres territorio + censo (HOMBRE/MUJERES)
+    notas: "Duque 7.616.857 / Petro 4.855.069 / Fajardo 4.602.916 (≈ oficial)"
+  - id: "2018_R2"
+    anio: 2018
+    ronda: 2
+    nivel: "municipio"
+    estado: "ingerido"
+    fuente:
+      tipo: "mmv_xlsx"
+      path: "data/raw/historico/2018_R2/MMV_NACIONAL_PRESIDENTE_2018_2v.xlsx"
+      hoja_datos: "MVV_Votación_Mesa_Mesa_2da Vuel"
+      nombres_desde: "2018_R1/DIVIPOL"   # esta hoja no trae nombres
+    notas: "Duque 10.398.689 vs Petro 8.040.449"
+  - id: "2022_R1"
+    anio: 2022
+    ronda: 1
+    nivel: "municipio"
+    estado: "ingerido"
+    fuente:
+      tipo: "mmv_csv"
+      path: "data/raw/historico/2022_R1/MMV_NACIONAL_PRESIDENTE_2022_1v.csv"
+      sep: ";"
+      encoding: "cp1252"
+    notas: "Petro 8.542.020 / Hernández 5.965.531 / Fico 5.069.526"
+  - id: "2022_R2"
+    anio: 2022
+    ronda: 2
+    nivel: "municipio"
+    estado: "ingerido"
+    fuente:
+      tipo: "mmv_csv"
+      path: "data/raw/historico/2022_R2/MMV_NACIONAL_PRESIDENTE_2022_2v.csv"
+      sep: ";"
+      encoding: "cp1252"
+    notas: "balotaje Petro 11.292.758 vs Hernández 10.604.656"
+
+  # --- Pista paralela (D4): 2014 RESCATADO (SQLite del software Estadisticas2014) ---
+  # Es un balotaje limpio (R1+R2 observadas) -> 3ra elección de calibración.
+  - id: "2014_R1"
+    anio: 2014
+    ronda: 1
+    nivel: "municipio"
+    estado: "ingerido"
+    fuente:
+      tipo: "estadisticas_sqlite"
+      db: "C:/Estadisticas2014/db/Estadisticas1.db"
+      tablas: "x_resum_municipio_* (calibración) + x_resum_puesto_* (display H3)"
+    notas: "reconcilia municipio->nacional dif=0; 1186 mun; Santos/Zuluaga/Ramírez/López/Peñalosa"
+  - id: "2014_R2"
+    anio: 2014
+    ronda: 2
+    nivel: "municipio"
+    estado: "ingerido"
+    fuente:
+      tipo: "estadisticas_sqlite"
+      db: "C:/Estadisticas2014/db/Estadisticas2.db"
+      tablas: "x_resum_municipio_* + x_resum_puesto_*"
+    notas: "reconcilia dif=0; finalistas Santos (7.839.342) vs Zuluaga (6.917.001)"
+
+  # --- 2010: balotaje Santos vs Mockus. Datos VALIDADOS (Access .mdb), por extraer ---
+  # Formato distinto a 2014: software "ConVotoEst" (.NET), datos en Access .mdb
+  # (una por departamento + maestra). Ronda por CORPORACION: 4=PRESIDENTE 1era VUELTA,
+  # 9=PRESIDENTE 2da VUELTA. Requiere extractor Access propio (pyodbc).
+  - id: "2010_R1"
+    anio: 2010
+    ronda: 1
+    nivel: "municipio"
+    estado: "ingerido"
+    fuente:
+      tipo: "convotoest_access"
+      dir: "data/raw/_msi2010/Data"   # extraído de CD 2010/ConVotoEst.msi vía msiexec /a
+      corporacion: 4
+      extractor: "src/ingest/convotoest_access.py"
+    notas: "Santos 6.802.043 / Mockus 3.134.222 (= oficial exacto)"
+  - id: "2010_R2"
+    anio: 2010
+    ronda: 2
+    nivel: "municipio"
+    estado: "ingerido"
+    fuente:
+      tipo: "convotoest_access"
+      dir: "data/raw/_msi2010/Data"
+      corporacion: 9
+    notas: "balotaje Santos 9.028.943 vs Mockus 3.587.975 (= oficial exacto)"
+
+  # --- 2006: presidencial R1 (Uribe reelegido en 1ª; SIN balotaje) ---
+  # Software Visual FoxPro; datos en DBF. Sin valor de calibración EI (no hay R2);
+  # extractable como R1 si se necesita de contexto.
+  - id: "2006_R1"
+    anio: 2006
+    ronda: 1
+    nivel: "municipio"
+    estado: "ingerido"
+    fuente:
+      tipo: "estelec_dbf"
+      dir: "data/raw/2006/datos"
+      corporacion: "03"   # CODI_COR='03' = PRESIDENTE en tb_votacion.dbf
+      extractor: "src/ingest/estelec_dbf.py"
+    notas: "sin R2; Uribe 7.397.835 / Gaviria 2.613.157 / Serpa 1.404.235 (= oficial). CODI_CAN 999 excluido."
+
+  # 1998 / 1994: balotajes; sumar cuando se bajen los CD (formato a validar).
+  # OJO crosswalk: todos usan códigos DIVIPOL interno (NO DANE) -> resolver en Fase 3.
+
+# Capa de puntos (puesto de votación): se ingiere DONDE exista, fuera de la
+# ruta crítica. Insumo para la capa H3 de display (Fase 6) y para el proyecto v2.
+puesto_votacion:
+  estado: "opcional"
+  uso: "display_h3 + robustez; NO entra a la matriz de transferencia"

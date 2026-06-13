@@ -1,0 +1,16 @@
+# Orquestación en Python (núcleo EI corre en R; ver environment.yml / docs/anexo_A)
+# Entorno de trabajo actual: conda `geocopilot` (tiene pyarrow+geopandas+pysal).
+# Se recomienda crear un entorno limpio dedicado (ver environment.yml).
+
+pandas>=2.0
+numpy>=1.24
+geopandas>=1.0
+pyarrow>=14
+shapely>=2.0
+pyproj>=3.6
+requests>=2.31
+statsmodels>=0.14
+PyYAML>=6.0
+h3>=4.0            # SOLO capa de display (Fase 6), no estimación. Ver ADR-001.
+topojson>=1.7      # simplificación topológica para mapas
+matplotlib>=3.7    # validación visual

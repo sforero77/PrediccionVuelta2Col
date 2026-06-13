@@ -49,6 +49,7 @@ function montarPanel() {
       document.querySelectorAll(".vbtn").forEach((x) => x.classList.remove("on"));
       b.classList.add("on");
       lee.innerHTML = `<b>Cómo se lee:</b> ${v.lee}`;
+      if (esMovil()) document.getElementById("panel")?.classList.remove("abierto");   // cerrar la gaveta para ver el mapa
     };
     cont.appendChild(b);
   });
@@ -165,15 +166,37 @@ function indicadorPintado() {
   view.whenLayerView(puestos).then((lv: any) => watch(() => lv.updating, (u: boolean) => { est.b = u; pinta(); })).catch(() => {});
 }
 
+const esMovil = () => window.matchMedia("(max-width: 640px)").matches;
+
+// Móvil: el panel es una GAVETA (peek + tap para abrir) y la leyenda un chip colapsable.
+// En desktop estos elementos no hacen nada (handle oculto por CSS; toggle no colapsa).
+function configurarMovil() {
+  const panel = document.getElementById("panel");
+  document.getElementById("sheet-handle")?.addEventListener("click", () => panel?.classList.toggle("abierto"));
+  const ley = document.getElementById("leyenda");
+  document.getElementById("ley-toggle")?.addEventListener("click", () => { if (esMovil()) ley?.classList.toggle("colapsada"); });
+  if (esMovil()) ley?.classList.add("colapsada");   // leyenda colapsada por defecto en móvil
+}
+
 const mapEl = document.querySelector("arcgis-map") as any;
+const ocultarLoading = () => document.getElementById("loading")?.classList.add("oculto");
+setTimeout(ocultarLoading, 15000);   // red de seguridad: nunca dejar el overlay pegado
+
 async function start() {
   const m = mapEl.map ?? mapEl.view?.map;
-  capa = await crearCapaMunicipios(rPronostico);       // ParquetLayer (R2) → FeatureLayer cliente
-  m.add(capa); m.add(deptos); m.add(puestos); puestos.visible = false;   // deptos sobre el coroplético
+  try {
+    capa = await crearCapaMunicipios(rPronostico);     // ParquetLayer (R2) → FeatureLayer cliente
+    m.add(capa); m.add(deptos); m.add(puestos); puestos.visible = false;   // deptos sobre el coroplético
+    // ocultar "Cargando…" cuando la capa hace su primer paint (ya bajó parquet + WASM)
+    mapEl.view?.whenLayerView(capa).then(ocultarLoading).catch(ocultarLoading);
+  } catch (e) {
+    console.error("[main] no se pudo montar la capa de municipios:", e);
+    ocultarLoading();
+  }
   if (mapEl.view?.ui) mapEl.view.ui.components = [];   // limpiar UI por defecto (zoom oculto tras el panel)
   limpiarEtiquetasBasemap(mapEl.view);                 // sin rótulo de país/mares sobre los datos (A3)
-  montarPanel(); buscador(); empatesToggle(); hoverPointer(); indicadorPintado();
-  cargarResumen().then((r) => capa.when(() => resumen(r)));
+  montarPanel(); buscador(); empatesToggle(); hoverPointer(); indicadorPintado(); configurarMovil();
+  if (capa) cargarResumen().then((r) => capa.when(() => resumen(r)));
 }
 if (mapEl.ready) start();
 else mapEl.addEventListener("arcgisViewReadyChange", () => mapEl.ready && start(), { once: true });

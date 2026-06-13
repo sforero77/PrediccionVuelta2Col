@@ -77,7 +77,7 @@ export const rAbstencion = new ClassBreaksRenderer({
 
 // Municipios: el GeoParquet se LEE con ParquetLayer (SDK 5.0 beta, desde R2) y se RENDERIZA con un
 // FeatureLayer cliente — ParquetLayer beta no rinde bien todos los renderers; FeatureLayer sí.
-// Patrón validado en el proyecto previo (analisis.ts). Es async: ParquetLayer.load() lo es.
+// Validado en desktop y móvil. Es async: ParquetLayer.load() lo es.
 export async function crearCapaMunicipios(renderer: any = rPronostico) {
   if (!USAR_PARQUET) {
     // escotilla: GeoJSON desde R2 (requiere subir pronostico_2026.geojson junto al parquet)

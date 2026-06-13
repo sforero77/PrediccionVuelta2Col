@@ -24,12 +24,17 @@ Ambos fallan 2014 (remontada de Santos). **Resultado válido y publicable** (R1 
 ## Pronóstico 2026 — calibrado por CV (intervalo de predicción out-of-sample)
 
 - Punto (transporte 4 balotajes): De la Espriella **52.0%**
-- Corrección de sesgo OOS (el transporte sobreestima la derecha): **−1.8pp** → 50.2%
-- Incertidumbre real OOS (std del CV): **±6.7pp**
+- Sesgo OOS del transporte = **+1.8pp** (sobre-estima a De la Espriella); **se RESTA** del punto:
+  52.0 − 1.8 = **50.2%**. Errores OOS del CV (predicho−observado, cuota): 2010 −5.5pp · 2014 +10.3pp ·
+  2018 −0.9pp · 2022 +3.1pp → media +1.8pp, std(ddof=1) **6.7pp** (E1: única fuente, reproducible
+  desde `transporte_relativo.cv_backtest()`).
+- Banda 95% con **t-Student(gl=3)**, no Normal: con la std estimada sobre solo n=4 balotajes, la t
+  refleja la incertidumbre de muestreo de esa propia std (colas anchas). Decisión en
+  `docs/decisiones/ADR-003`.
 
 ```
-P(De la Espriella gana) = 51%     P(Cepeda gana) = 49%
-Cuota De la Espriella: mediana 50.2%   IC95% [37.4% – 63.4%]
+P(De la Espriella gana) = 51%     P(Cepeda gana) = 49%   →  publicado como ≈50/50 (volado, n=4)
+Cuota De la Espriella: mediana 50.2%   IC95% [29.3% – 72.1%]  (t-Student gl=3)
 ```
 
 ### **EMPATE TÉCNICO — la banda cruza el 50% ampliamente. Imposible de llamar.**

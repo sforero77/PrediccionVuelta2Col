@@ -10,7 +10,7 @@ OJO BLAS → einsum (vía módulos). PROJ fix embebido.
 Uso: python -m src.despliegue.web_data
 """
 from __future__ import annotations
-import os, sys, json
+import os, sys, json, argparse
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # consola Windows cp1252 → no tumba prints unicode
 except Exception:
@@ -23,7 +23,10 @@ import numpy as np, pandas as pd, geopandas as gpd
 from src.transporte.transporte_relativo import ROWS, COLS, TODOS
 
 WEB = Path("web/public/data"); GEO = Path("data/interim/geografico")
-BANDA = 15.0   # semi-ancho ~95% nacional (n=4), aplicado como ilustración por municipio
+# Fallback de semi-ancho para un municipio SIN Monte Carlo (hoy no ocurre: el merge cubre las
+# 1.121 features). Ligado a la mediana del semi-ancho MC (~8pp), NO al semi-ancho nacional: por
+# diseño la banda municipal (solo composición) es MÁS ESTRECHA que la nacional t(3) [29,72]. (E5)
+BANDA = 8.0
 
 
 def _alinea(m):
@@ -56,10 +59,25 @@ R2_BASE = "https://pub-8ae944c7d4b944a0a5c3e5ef2ecae877.r2.dev/predicciones"
 CACHE = Path("data/_remoto")
 
 
+# Override local (--local): usar los artefactos recién regenerados en disco en vez de bajar de R2,
+# para un ciclo de regeneración completo offline (AR8). Sin --local, R2 es la única fuente (portable).
+USAR_LOCAL = False
+LOCAL_FUENTES = {
+    "pronostico_2026_cv.parquet": Path("data/interim/transporte/pronostico_2026_cv.parquet"),
+    "montecarlo_muni_2026.parquet": Path("data/interim/transporte/montecarlo_muni_2026.parquet"),
+    "pronostico_2026.parquet": Path("salida/despliegue/pronostico_2026.parquet"),
+    "puestos_2026.parquet": Path("data/interim/2026/puestos_2026.parquet"),
+}
+
+
 def fuente(nombre):
-    """Baja un parquet desde R2 a la caché y devuelve su ruta. R2 es la ÚNICA fuente (sin
-    fallback local): si R2 falla, el pipeline falla. User-Agent de navegador porque R2 bloquea
-    el de urllib."""
+    """Ruta de un insumo. Con --local usa el artefacto regenerado en disco si existe; si no, lo baja
+    desde R2 (única fuente portable). R2 bloquea el User-Agent de urllib → uno de navegador."""
+    if USAR_LOCAL:
+        loc = LOCAL_FUENTES.get(nombre)
+        if loc and loc.exists():
+            print(f"  · local: {loc}")
+            return str(loc)
     CACHE.mkdir(parents=True, exist_ok=True)
     dst = CACHE / nombre
     req = urllib.request.Request(f"{R2_BASE}/{nombre}", headers={"User-Agent": "Mozilla/5.0"})
@@ -93,18 +111,30 @@ def banda_municipal(g):
 
 
 def escribir_resumen():
-    """resumen.json nacional desde la distribución CV corregida (fuente única para el front)."""
+    """resumen.json nacional desde la distribución CV corregida (fuente única para el front).
+
+    'punto' = mediana empírica de la distribución t(3); con la semilla fija de
+    transporte_relativo.py coincide con el determinista (punto - sesgo) a 0.1pp (E6). La banda
+    [lo, hi] es t-Student(gl=3), no Normal: con s_oos estimada sobre n=4 balotajes, la t refleja
+    la incertidumbre de muestreo de esa std (ver ADR-003).
+    """
     cv = pd.read_parquet(fuente("pronostico_2026_cv.parquet"))["share_R"].values
     pwin = float((cv > 0.5).mean())
     ql, qm, qh = (np.quantile(cv, [0.025, 0.5, 0.975]) * 100)
     r = {"punto": round(float(qm), 1), "lo": round(float(ql), 1), "hi": round(float(qh), 1),
          "p_victoria": int(round(100 * pwin)), "n_balotajes": 4,
-         "motor": "parsimonioso (transporte calibrado por CV)"}
+         "motor": "parsimonioso (transporte calibrado por CV, banda t-Student gl=3)"}
     json.dump(r, open(WEB / "resumen.json", "w", encoding="utf-8"), ensure_ascii=False)
     print(f"resumen nacional: {r}")
 
 
 def main():
+    global USAR_LOCAL
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--local", action="store_true",
+                    help="usar artefactos locales regenerados (data/interim, salida/despliegue) en vez de R2")
+    USAR_LOCAL = ap.parse_args().local
+    print(f"[fuente] {'LOCAL (artefactos en disco)' if USAR_LOCAL else 'R2 (remoto)'}")
     WEB.mkdir(parents=True, exist_ok=True)
 
     # 1) puntos de votación 2026 (puestos con coords + censo)

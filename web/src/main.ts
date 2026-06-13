@@ -20,7 +20,7 @@ const deptos = crearDepartamentos();   // contornos departamentales (jerarquía 
 
 const VISTAS = [
   { t: "¿Quién gana?", d: "Cuota predicha de De la Espriella (divergente en 50%)", r: rPronostico, puntos: false,
-    lee: "Rojo = De la Espriella, azul = Cepeda. El gris central es zona de empate. Haz clic en un municipio para ver su gráfica de 1ª vuelta y rango de confianza." },
+    lee: "Rojo = De la Espriella, azul = Cepeda. El beige central es zona de empate. Haz clic en un municipio para ver su gráfica de 1ª vuelta y rango de confianza." },
   { t: "Geografía política", d: "Clusters por perfil de 1ª vuelta (data-driven)", r: rClusters, puntos: false,
     lee: "Regiones aprendidas de los datos: Pacífico/sur = bastión Cepeda, interior andino = bastión De la Espriella. La transferencia difiere por contexto." },
   { t: "Abstención", d: "% de abstención por municipio (legitimidad)", r: rAbstencion, puntos: false,
@@ -38,6 +38,9 @@ function montarPanel() {
   VISTAS.forEach((v, i) => {
     const b = document.createElement("button");
     b.className = "vbtn" + (i === 0 ? " on" : "");
+    // A4 · grupo radio accesible: el lector anuncia rol + cuál vista está activa (WCAG 4.1.2)
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", i === 0 ? "true" : "false");
     b.innerHTML = `<div class="t">${v.t}</div><div class="d">${v.d}</div>`;
     b.onclick = () => {
       vistaActiva = i;
@@ -46,8 +49,8 @@ function montarPanel() {
       capa.title = v.t;                                   // título de la leyenda dinámico por vista
       empwrap.style.display = i === 0 ? "flex" : "none";  // el toggle solo aplica en ¿Quién gana?
       aplicarEmpates();
-      document.querySelectorAll(".vbtn").forEach((x) => x.classList.remove("on"));
-      b.classList.add("on");
+      document.querySelectorAll(".vbtn").forEach((x) => { x.classList.remove("on"); x.setAttribute("aria-checked", "false"); });
+      b.classList.add("on"); b.setAttribute("aria-checked", "true");
       lee.innerHTML = `<b>Cómo se lee:</b> ${v.lee}`;
       if (esMovil()) document.getElementById("panel")?.classList.remove("abierto");   // cerrar la gaveta para ver el mapa
     };
@@ -58,7 +61,7 @@ function montarPanel() {
 }
 
 type Resumen = { punto: number; lo: number; hi: number; p_victoria: number; n_balotajes: number };
-const RESUMEN_FALLBACK: Resumen = { punto: 50.2, lo: 37, hi: 63, p_victoria: 51, n_balotajes: 4 };
+const RESUMEN_FALLBACK: Resumen = { punto: 50.2, lo: 29, hi: 72, p_victoria: 51, n_balotajes: 4 };
 
 // Lee resumen.json (derivado del parquet CV) y puebla las cifras del veredicto. Si falla, deja
 // los valores horneados en el HTML. Devuelve el resumen para usarlo en el resumen nacional.
@@ -66,8 +69,8 @@ async function cargarResumen(): Promise<Resumen> {
   try {
     const r = (await fetch(DATA.resumen).then((x) => x.json())) as Resumen;
     const set = (id: string, v: any) => { const e = document.getElementById(id); if (e) e.textContent = String(v); };
-    set("v-punto", r.punto); set("v-pwin", r.p_victoria); set("v-pcep", 100 - r.p_victoria);
-    set("v-lo", Math.round(r.lo)); set("v-hi", Math.round(r.hi)); set("v-n", r.n_balotajes);
+    set("v-pwin", r.p_victoria); set("v-pcep", 100 - r.p_victoria);   // ambas probabilidades (U2/U3)
+    set("v-lo", Math.round(r.lo)); set("v-hi", Math.round(r.hi)); set("v-n", r.n_balotajes); set("v-n2", r.n_balotajes);
     // marcador del valor en el gauge (Espriella a la IZQUIERDA → left = 100 - punto)
     const left = `${(100 - r.punto).toFixed(1)}%`;
     const pt = document.getElementById("v-pt"), lbl = document.getElementById("v-ptlbl");
@@ -92,7 +95,7 @@ async function resumen(r: Resumen) {
       `De la Espriella lidera en <b style="color:var(--ink)">${esp}</b> de ${total} municipios ` +
       `<span style="color:var(--ink-faint)">— pero ganar municipios ≠ ganar votos: el voto se concentra en las ciudades.</span><br>` +
       `Cuota nacional <b style="color:var(--ink)">${r.punto}%</b> (mediana del pronóstico) · ` +
-      `<span style="color:var(--ink-faint)">empate técnico — banda 95% [${lo}%, ${hi}%], P(victoria) ${r.p_victoria}%.</span>`;
+      `<span style="color:var(--ink-faint)">empate técnico — banda 95% [${lo}%, ${hi}%], P(victoria) ≈50/50 (volado con n=${r.n_balotajes}).</span>`;
   } catch { el.textContent = "—"; }
 }
 
@@ -140,11 +143,12 @@ function hoverPointer() {
   const view = mapEl.view;
   if (!view) return;
   view.highlightOptions = { color: "#f3efe7", haloOpacity: 0.85, fillOpacity: 0.06 } as any;
+  const HOVER_THROTTLE_MS = 120;   // AR9 · no recalcular el hitTest en cada pixel
   let ultimo = 0, lv: any = null, marca: any = null;
   view.whenLayerView(capa).then((x: any) => { lv = x; }).catch(() => {});
   view.on("pointer-move", (ev: any) => {
     const ahora = Date.now();
-    if (ahora - ultimo < 120) return;   // throttle: no recalcular en cada pixel
+    if (ahora - ultimo < HOVER_THROTTLE_MS) return;
     ultimo = ahora;
     view.hitTest(ev, { include: [capa, puestos] }).then((h: any) => {
       view.container.style.cursor = h.results?.length ? "pointer" : "default";
@@ -172,15 +176,44 @@ const esMovil = () => window.matchMedia("(max-width: 640px)").matches;
 // En desktop estos elementos no hacen nada (handle oculto por CSS; toggle no colapsa).
 function configurarMovil() {
   const panel = document.getElementById("panel");
-  document.getElementById("sheet-handle")?.addEventListener("click", () => panel?.classList.toggle("abierto"));
+  const handle = document.getElementById("sheet-handle");
+  // A8 · con la gaveta plegada en móvil, su contenido queda fuera de pantalla pero seguiría siendo
+  // tabulable; `inert` lo retira del foco y del árbol de accesibilidad (WCAG 2.4.3).
+  const setInert = (cerrado: boolean) => {
+    if (!panel) return;
+    Array.from(panel.children).forEach((c) => {
+      if (c.id !== "sheet-handle") (c as HTMLElement).toggleAttribute("inert", cerrado && esMovil());
+    });
+  };
+  handle?.addEventListener("click", () => {
+    const abierto = panel?.classList.toggle("abierto") ?? false;
+    handle.setAttribute("aria-expanded", String(abierto));   // V3 · estado para lector de pantalla
+    setInert(!abierto);
+  });
   const ley = document.getElementById("leyenda");
-  document.getElementById("ley-toggle")?.addEventListener("click", () => { if (esMovil()) ley?.classList.toggle("colapsada"); });
-  if (esMovil()) ley?.classList.add("colapsada");   // leyenda colapsada por defecto en móvil
+  const leyToggle = document.getElementById("ley-toggle");
+  leyToggle?.addEventListener("click", () => { if (esMovil()) ley?.classList.toggle("colapsada"); });
+  if (esMovil()) { ley?.classList.add("colapsada"); setInert(true); }   // gaveta y leyenda arrancan plegadas
+  else { leyToggle?.setAttribute("tabindex", "-1"); }   // A6 · en desktop el toggle no hace nada → no es tab-stop
 }
 
+const TIMEOUT_CARGA_MS = 15000;   // AR9 · red de seguridad: nunca dejar el overlay pegado
 const mapEl = document.querySelector("arcgis-map") as any;
 const ocultarLoading = () => document.getElementById("loading")?.classList.add("oculto");
-setTimeout(ocultarLoading, 15000);   // red de seguridad: nunca dejar el overlay pegado
+// U10 · si el parquet/WASM/R2 falla, no dejar un "mapa en blanco mudo": convertir el overlay en
+// un estado de error con reintento (la ruta de datos R2 es real y puede caer el día de la elección).
+const mostrarErrorCarga = () => {
+  const o = document.getElementById("loading");
+  if (!o) return;
+  o.classList.remove("oculto");
+  o.innerHTML =
+    '<div style="text-align:center;max-width:280px;line-height:1.5;text-transform:none;letter-spacing:0">' +
+    'No pudimos cargar el mapa.<br><span style="font-size:11px">Revisa tu conexión e inténtalo de nuevo.</span>' +
+    '<br><button id="reintentar" style="margin-top:14px;background:var(--ink);color:var(--bg);border:none;' +
+    'border-radius:8px;padding:9px 16px;font:inherit;cursor:pointer">Reintentar</button></div>';
+  document.getElementById("reintentar")?.addEventListener("click", () => location.reload());
+};
+setTimeout(ocultarLoading, TIMEOUT_CARGA_MS);
 
 async function start() {
   const m = mapEl.map ?? mapEl.view?.map;
@@ -188,10 +221,10 @@ async function start() {
     capa = await crearCapaMunicipios(rPronostico);     // ParquetLayer (R2) → FeatureLayer cliente
     m.add(capa); m.add(deptos); m.add(puestos); puestos.visible = false;   // deptos sobre el coroplético
     // ocultar "Cargando…" cuando la capa hace su primer paint (ya bajó parquet + WASM)
-    mapEl.view?.whenLayerView(capa).then(ocultarLoading).catch(ocultarLoading);
+    mapEl.view?.whenLayerView(capa).then(ocultarLoading).catch(mostrarErrorCarga);
   } catch (e) {
     console.error("[main] no se pudo montar la capa de municipios:", e);
-    ocultarLoading();
+    mostrarErrorCarga();
   }
   if (mapEl.view?.ui) mapEl.view.ui.components = [];   // limpiar UI por defecto (zoom oculto tras el panel)
   limpiarEtiquetasBasemap(mapEl.view);                 // sin rótulo de país/mares sobre los datos (A3)

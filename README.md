@@ -15,8 +15,9 @@ por municipio → departamento → nación. Proyecto abierto para **GeoAI LATAM*
 ## Estado actual — PROYECTO COMPLETO (Fases 1–6)
 
 **Pronóstico:** De la Espriella **50.2%** (mediana del transporte calibrado por CV, corregido por
-sesgo OOS; favorito por margen mínimo, **P(victoria) 51%**), pero con solo 4 balotajes análogos es
-un **EMPATE TÉCNICO** — banda 95% ≈ [37%, 63%], no se puede llamar.
+sesgo OOS; favorito por margen mínimo, **P(victoria) ≈50/50** — 51 vs 49, un volado con n=4), pero
+con solo 4 balotajes análogos es un **EMPATE TÉCNICO** — banda 95% ≈ [29%, 72%] (t-Student gl=3,
+`docs/decisiones/ADR-003`), no se puede llamar.
 La inferencia ecológica **no supera** al baseline parsimonioso (resultado válido). Geografía real
 (clusters Pacífico=Cepeda / interior=Espriella) pero no mejora significativamente.
 

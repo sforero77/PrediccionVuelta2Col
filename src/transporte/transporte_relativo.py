@@ -124,27 +124,6 @@ def cv_backtest():
     return df
 
 
-def montecarlo(n, peso_viejos):
-    rng=np.random.default_rng(SEED)
-    mats={a:matriz_rel(a).values for a in TODOS}
-    pesos=np.array([peso_viejos if a in VIEJOS else 1.0 for a in TODOS]); pesos=pesos/pesos.sum()
-    stack=np.stack([mats[a] for a in TODOS])                 # 4 × ROW × COL
-    media=np.tensordot(pesos,stack,axes=(0,0)) if False else sum(pesos[i]*stack[i] for i in range(4))
-    # sd entre balotajes por celda (dispersión estadística = incertidumbre del transporte)
-    sd=np.sqrt(sum(pesos[i]*(stack[i]-media)**2 for i in range(4)))
-    marg=margenes(2026).values; iR,iL=COLS.index("FIN_R"),COLS.index("FIN_L")
-    elim=[ROWS.index(x) for x in ["ELIM_R","ELIM_C","ELIM_L","OTHERS"]]
-    shares=np.empty(n)
-    for s in range(n):
-        T=media+rng.normal(0,sd)               # muestrea de la dispersión inter-balotaje
-        T=np.clip(T,0,None)
-        rs=T.sum(axis=1,keepdims=True)
-        T=np.divide(T,rs,where=rs>0,out=np.zeros_like(T))     # filas vacías (p.ej. ELIM_L en 2026) → 0
-        m=marg.copy(); m[:,elim]*=rng.uniform(0.9,1.1)        # turnout leve
-        pred=mm(m,T); shares[s]=pred[:,iR].sum()/(pred[:,iR].sum()+pred[:,iL].sum())
-    return shares
-
-
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument("--n",type=int,default=20000)
     ap.add_argument("--peso_viejos",type=float,default=0.5)
@@ -155,16 +134,24 @@ def main():
     # punto 2026 = transporte con la media de los 4 (relativo)
     pesos={a_:0.5 if a_ in VIEJOS else 1.0 for a_ in TODOS}; tot=sum(pesos.values())
     Mbar=sum((pesos[a_]/tot)*matriz_rel(a_) for a_ in TODOS)
-    sh_pt=float(pred_share_R(margenes(2026),Mbar).pipe(lambda s:(s*1)).mean()) if False else None
     pr=mm(margenes(2026).values,Mbar.values)
     iR,iL=COLS.index("FIN_R"),COLS.index("FIN_L")
     punto=pr[:,iR].sum()/(pr[:,iR].sum()+pr[:,iL].sum())
 
+    # E1/E7: el sesgo es el error OOS medio del transporte (predicho − observado); positivo =
+    # sobre-estima a De la Espriella, por eso se RESTA del punto. OJO: el sesgo/s_oos salen del CV
+    # leave-one-out (media de 3 balotajes), mientras el punto usa los 4 → protocolos no idénticos,
+    # y los folds no son independientes (Petro 2018/2022, Santos 2010/2014) ⇒ n efectivo < 4. La
+    # banda t(3) ya es ancha; aun así esto se declara en docs (no se sobre-vende como n=4 limpio).
     print(f"\n=== PRONÓSTICO 2026 — calibrado por CV (leave-one-out, PURO ESTADÍSTICO) ===")
     print(f"punto (transporte 4 balotajes): De la Espriella {100*punto:.1f}%")
-    print(f"corrección de sesgo OOS: {100*sesgo:+.1f}pp  |  incertidumbre OOS (std): {100*s_oos:.1f}pp")
+    print(f"sesgo OOS (se RESTA del punto): {100*sesgo:+.1f}pp  |  incertidumbre OOS s_oos (std, ddof=1): {100*s_oos:.1f}pp")
     rng=np.random.default_rng(SEED)
-    sim=(punto-sesgo)+rng.normal(0,s_oos,a.n)         # intervalo de predicción calibrado por CV
+    # Banda con t-Student(n-1 gl), NO Normal: con s_oos estimada sobre solo n=4 balotajes, la t
+    # refleja la incertidumbre de muestreo de esa propia std (colas más anchas). Es la banda que la
+    # auditoría metodológica del proyecto declara "la honesta" (ver docs/decisiones/ADR-003). gl=4-1=3.
+    gl=len(TODOS)-1
+    sim=(punto-sesgo)+s_oos*rng.standard_t(gl,a.n)    # intervalo de predicción calibrado por CV (t de Student, gl=3)
     p=float((sim>.5).mean()); q=np.quantile(sim,[.025,.5,.975])*100
     pd.DataFrame({"share_R":sim}).to_parquet(OUT/"pronostico_2026_cv.parquet",index=False)
     print(f"\nP(De la Espriella gana) = {100*p:.0f}%   P(Cepeda gana) = {100*(1-p):.0f}%")

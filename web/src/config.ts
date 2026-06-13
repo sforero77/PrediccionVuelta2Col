@@ -18,6 +18,8 @@ export const DATA = {
   resumen: `${R2}/resumen.json`,
 } as const;
 
-// Interruptor: ParquetLayer (true) vs GeoJSONLayer desde R2 (false). Si el WASM beta fallara en
-// el navegador, basta poner false y subir pronostico_2026.geojson a R2 (ver capa.ts).
+// Interruptor: ParquetLayer (true) vs GeoJSONLayer desde R2 (false). AR5: el "plan B" es TEÓRICO
+// hoy — pronostico_2026.geojson NO está subido a R2 (devuelve 404), así que poner false no
+// rescataría el sitio sin subir ese archivo primero. Para activarlo de verdad: subir
+// pronostico_2026.geojson a R2 y verificarlo, luego poner false.
 export const USAR_PARQUET = true;

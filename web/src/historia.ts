@@ -17,13 +17,19 @@ document.getElementById("mapwrap")!.style.pointerEvents = "none";
 
 async function start() {
   const m = mapEl.map ?? mapEl.view?.map;
-  capa = await crearCapaMunicipios(rR1);
-  m.add(capa);
-  m.add(deptos);
-  m.add(puestos);
-  puestos.visible = false;
-  limpiarEtiquetasBasemap(mapEl.view);
-  observar();
+  try {
+    capa = await crearCapaMunicipios(rR1);
+    m.add(capa);
+    m.add(deptos);
+    m.add(puestos);
+    puestos.visible = false;
+    limpiarEtiquetasBasemap(mapEl.view);
+  } catch (e) {
+    // AR1 · si R2/WASM/parquet falla, el mapa de fondo (decorativo) no monta, pero el relato y el
+    // scrollytelling deben seguir. No dejamos una promesa rechazada sin manejar.
+    console.error("[historia] mapa de fondo no disponible (el relato sigue funcionando):", e);
+  }
+  observar();   // siempre: los dots y los cambios de paso no dependen de que el mapa cargue
 }
 if (mapEl.ready) start();
 else mapEl.addEventListener("arcgisViewReadyChange", () => mapEl.ready && start(), { once: true });
@@ -62,7 +68,14 @@ function observar() {
   const steps = Array.from(document.querySelectorAll<HTMLElement>(".step"));
   // indicador fijo de pasos (dots): orienta y evita la sensación de "página rota"
   const dc = document.createElement("div"); dc.id = "dots";
-  const dots = steps.map(() => { const d = document.createElement("span"); d.className = "dot"; dc.appendChild(d); return d; });
+  dc.setAttribute("role", "navigation"); dc.setAttribute("aria-label", "Pasos del relato");
+  // U6 · dots navegables: botones con salto al paso + etiqueta (antes <span> pasivos sin teclado)
+  const dots = steps.map((s, i) => {
+    const d = document.createElement("button"); d.className = "dot"; d.type = "button";
+    d.setAttribute("aria-label", `Ir al paso ${i + 1}`);
+    d.addEventListener("click", () => s.scrollIntoView({ behavior: "smooth", block: "center" }));
+    dc.appendChild(d); return d;
+  });
   document.body.appendChild(dc);
   let actual = "";
   const io = new IntersectionObserver((entries) => {
@@ -76,10 +89,10 @@ function observar() {
         if (v !== actual) {
           actual = v;
           if (v === "puestos") {
-            puestos.visible = true; capa.visible = false;
+            puestos.visible = true; if (capa) capa.visible = false;
           } else {
-            puestos.visible = false; capa.visible = true;
-            capa.renderer = RENDERERS[v] as any;
+            puestos.visible = false;
+            if (capa) { capa.visible = true; capa.renderer = RENDERERS[v] as any; }   // guard: mapa puede no haber montado (AR1)
           }
         }
       }

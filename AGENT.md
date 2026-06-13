@@ -62,7 +62,7 @@ Ejecutar con el intérprete del env directamente (Windows: NO `conda run`).
 - Requiere assets del SDK same-origin (`esriConfig.assetsPath="/assets"` + `scripts/copy-assets.mjs`).
 - `python -m src.despliegue.web_data` lee insumos **desde R2** y emite `pronostico_web.parquet`
   (display-ready: banda + sin exterior + DANE) + geojson/json → **subir a R2 tras regenerar**.
-- Cifras de cara al público trazables a `reportes/fase5_6`: 50.2% / banda [37,63] / P=51%.
+- Cifras de cara al público trazables a `reportes/fase5_6`: 50.2% / banda t-Student(3) [29,72] / P≈50/50 (51 vs 49, volado n=4; ver `docs/decisiones/ADR-003`).
 
 ## Insumos heredados (proyecto previo, `../ELECCIONES2026PrimeraV`)
 - Ingest Registraduría 2026 R1 + esquema estrella (`salida/modelo/*.parquet`).

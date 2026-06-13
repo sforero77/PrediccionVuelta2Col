@@ -5,8 +5,9 @@
 
 ## El resultado, en una línea
 **De la Espriella es favorito por un margen mínimo (mediana 50.2% de los válidos, calibrada por CV;
-P(victoria) 51%), pero con solo 4 balotajes análogos en la historia, el resultado es estadísticamente
-un EMPATE TÉCNICO que no se puede llamar con confianza.** Banda 95%: ~[37%, 63%].
+P(victoria) ≈50/50 — 51 vs 49, un volado con n=4), pero con solo 4 balotajes análogos en la historia,
+el resultado es estadísticamente un EMPATE TÉCNICO que no se puede llamar con confianza.** Banda 95%:
+~[29%, 72%] (t-Student gl=3, ver `decisiones/ADR-003`).
 
 ## Los 6 límites (ninguno escondido)
 
@@ -43,7 +44,7 @@ un EMPATE TÉCNICO que no se puede llamar con confianza.** Banda 95%: ~[37%, 63%
 ## Cómo leer el mapa
 `pred_esp_r2` = cuota predicha de De la Espriella sobre válidos por municipio (punto). El **color
 divergente en 50%** muestra dónde lidera cada uno. **El número nacional es un punto con banda
-[37,63]** — el mapa muestra el patrón, no una certeza.
+[29,72]** — el mapa muestra el patrón, no una certeza.
 
 ## Reproducibilidad
 Todo el pipeline corre desde el crudo con semilla fija. Código abierto (GeoAI LATAM).

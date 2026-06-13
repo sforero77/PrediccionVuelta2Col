@@ -11,14 +11,14 @@
   <meta property="og:site_name" content="GeoAI LATAM" />
   <meta property="og:locale" content="es_CO" />
   <meta property="og:title" content="Balotaje 2026 · Pronóstico territorial" />
-  <meta property="og:description" content="De la Espriella vs. Cepeda — empate técnico (mediana 50.2%, banda [37–63]). Mapa municipal del pronóstico, reproducible." />
+  <meta property="og:description" content="De la Espriella vs. Cepeda — empate técnico (mediana 50.2%, banda 95% [29–72]). Mapa municipal del pronóstico, reproducible." />
   <meta property="og:url" content="https://prediccion-vuelta2-col.vercel.app/" />
   <meta property="og:image" content="https://prediccion-vuelta2-col.vercel.app/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Balotaje 2026 · Pronóstico territorial" />
-  <meta name="twitter:description" content="De la Espriella vs. Cepeda — empate técnico (50.2%, banda [37–63]). GeoAI LATAM." />
+  <meta name="twitter:description" content="De la Espriella vs. Cepeda — empate técnico (50.2%, banda 95% [29–72]). GeoAI LATAM." />
   <meta name="twitter:image" content="https://prediccion-vuelta2-col.vercel.app/og.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,6 +33,13 @@
     }
     *{box-sizing:border-box} html,body{margin:0;height:100%;width:100%;background:var(--bg);font-family:var(--fb);color:var(--ink)}
     arcgis-map{height:100%;width:100%} ::selection{background:var(--ink);color:var(--bg)}
+    /* A1 · foco visible de alto contraste en TODOS los controles (WCAG 2.4.7). Nunca quitar sin reemplazo */
+    :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:inherit}
+    .vbtn.on:focus-visible{outline-color:var(--bg)}
+    /* A10 · enlace de salto: oculto hasta recibir foco por teclado (WCAG 2.4.1 Bypass Blocks) */
+    .skip{position:absolute;left:8px;top:-48px;z-index:30;background:var(--panel);color:var(--ink);
+      border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;transition:top .2s}
+    .skip:focus{top:8px}
     /* overlay de carga: cubre el mapa hasta que la capa hace su primer paint (baja parquet + WASM) */
     #loading{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;gap:16px;
       align-items:center;justify-content:center;background:var(--bg);color:var(--ink-dim);
@@ -49,14 +56,15 @@
     h1{font-family:var(--fd);font-weight:600;font-size:34px;line-height:1;letter-spacing:-.01em;margin:0}
     .sub{font-size:12.5px;color:var(--ink-dim);margin:8px 0 0}
     .verdict{margin:18px 0 4px;padding:17px 17px 15px;border:1px solid var(--line);border-radius:14px;background:var(--panel-2);box-shadow:0 1px 0 rgba(243,239,231,.045) inset}
-    .verdict .lbl{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+    /* A5 · "Veredicto" usa --ink-dim (6.8:1 sobre --panel-2): --ink-faint daba 4.31:1 (<4.5 AA) */
+    .verdict .lbl{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);margin:0;font-weight:inherit}
     .verdict .big{font-family:var(--fd);font-weight:600;font-size:29px;line-height:1;letter-spacing:-.018em;margin:6px 0 8px}
     .takeaway{font-size:12.5px;color:var(--ink-dim);line-height:1.5;margin-bottom:20px}
     .takeaway b{color:var(--ink)}
     /* gauge ÚNICO: líder + margen + banda 95% + posición del valor, todo en un visual */
     .gauge{margin:0 0 14px;padding-top:19px}
     .track{position:relative;height:11px;border-radius:6px;
-      background:linear-gradient(90deg,var(--der) 0%,var(--der) 32%,var(--neutral) 47%,var(--neutral) 53%,var(--izq) 68%,var(--izq) 100%)}
+      background:linear-gradient(90deg,var(--der) 0%,var(--der) 32%,var(--neutral) 48%,var(--neutral) 52%,var(--izq) 68%,var(--izq) 100%)}
     .band95{position:absolute;top:0;height:11px;border-radius:6px;background:rgba(243,239,231,.15);box-shadow:0 0 0 1px rgba(243,239,231,.16) inset}
     .track .mid{position:absolute;left:50%;top:-3px;width:1px;height:17px;background:rgba(243,239,231,.5)}
     .track .pt{position:absolute;top:-4px;width:3px;height:19px;border-radius:1.5px;background:var(--ink);transform:translateX(-50%);box-shadow:0 0 7px rgba(243,239,231,.55)}
@@ -129,6 +137,13 @@
       #leyenda.colapsada #ley-toggle .chev{transform:rotate(180deg)}
       #pintando{bottom:calc(64px + env(safe-area-inset-bottom))}
       h1{font-size:26px}
+      /* V1 · en la gaveta, el selector de mapas y "Cómo se lee" suben justo bajo el handle (sticky),
+         para alcanzarlos sin scrollear más allá del veredicto. order no altera el orden DOM/lector. */
+      #panel{display:flex;flex-direction:column}
+      #sheet-handle{order:-2}
+      .seclabel,#views,#comoselee{order:-1}
+      /* V2 · la leyenda (z-index 11) tapaba la gaveta abierta (z-index 10); bajarla bajo la gaveta */
+      #leyenda{z-index:9}
     }
     @media (prefers-reduced-motion:reduce){
       *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
@@ -136,6 +151,7 @@
   </style>
 </head>
 <body class="calcite-mode-dark">
+  <a class="skip" href="#panel">Saltar al panel del pronóstico</a>
   <arcgis-map id="map" basemap="dark-gray-vector" center="-73.5,4.6" zoom="5"></arcgis-map>
   <div id="loading"><div class="sp"></div><span>Cargando el mapa…</span></div>
   <div id="ctrls">
@@ -146,8 +162,8 @@
   <div id="leyenda"><button id="ley-toggle"><span class="lt" id="leyti">Leyenda</span><span class="chev">▾</span></button><arcgis-legend reference-element="#map"></arcgis-legend></div>
   <div id="pintando">Dibujando el mapa…</div>
 
-  <aside id="panel">
-    <button id="sheet-handle" aria-label="Mostrar u ocultar el panel">
+  <aside id="panel" tabindex="-1">
+    <button id="sheet-handle" aria-label="Mostrar u ocultar el panel" aria-expanded="false" aria-controls="panel">
       <span class="grab"></span>
       <span class="sheet-row"><span id="sheet-label">Ver veredicto y mapas</span><span class="chev">▾</span></span>
     </button>
@@ -157,39 +173,42 @@
     <p class="sub">De la Espriella vs. Cepeda · 21 de junio de 2026</p>
 
     <div class="verdict">
-      <div class="lbl">Veredicto</div>
+      <div class="lbl" role="heading" aria-level="2">Veredicto</div>
       <div class="big">Empate técnico</div>
       <div class="takeaway">De la Espriella, favorito por un margen <b>mínimo</b> — con solo
         <span id="v-n">4</span> balotajes análogos, no se puede llamar.</div>
-      <div class="gauge">
+      <div class="gauge" aria-hidden="true">
         <div class="track">
-          <span class="band95" id="g-band" style="left:37%;width:26%"></span>
+          <span class="band95" id="g-band" style="left:28%;width:43%"></span>
           <span class="mid"></span>
           <span class="pt" id="v-pt" style="left:49.8%"></span><span class="ptlbl" id="v-ptlbl" style="left:49.8%">50.2%</span>
         </div>
         <div class="gends"><span>De la Espriella</span><span>Cepeda</span></div>
       </div>
-      <div class="vfacts">Banda 95% <b>[<span id="v-lo">37</span>–<span id="v-hi">63</span>]</b> &nbsp;·&nbsp;
-        P(victoria) <b><span id="v-pwin">51</span>%</b></div>
+      <div class="vfacts">Banda 95% de De la Espriella <b>[<span id="v-lo">29</span>–<span id="v-hi">72</span>]</b><br>
+        P(victoria) <b>≈50/50</b> <span style="color:var(--ink-faint)">(<span id="v-pwin">51</span> vs <span id="v-pcep">49</span> — indistinguible de un volado, n=<span id="v-n2">4</span>)</span></div>
     </div>
 
-    <div class="seclabel">Mapas</div>
-    <div class="views" id="views"></div>
+    <h2 class="seclabel">Mapas</h2>
+    <div class="views" id="views" role="radiogroup" aria-label="Elegir mapa"></div>
 
-    <div class="limites" id="comoselee"></div>
+    <div class="limites" id="comoselee" aria-live="polite"></div>
 
-    <div id="resumen" class="resumen">calculando…</div>
-    <label id="empwrap" style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--ink-dim);cursor:pointer">
-      <input type="checkbox" id="empates" style="accent-color:var(--ink)" /> Resaltar municipios en empate (48–52%)
+    <div id="resumen" class="resumen" aria-live="polite">calculando…</div>
+    <label id="empwrap" style="display:flex;align-items:center;gap:8px;margin-top:12px;padding:6px 0;font-size:12.5px;color:var(--ink-dim);cursor:pointer">
+      <input type="checkbox" id="empates" style="accent-color:var(--ink);width:18px;height:18px" /> Resaltar municipios en empate (48–52%)
     </label>
 
     <details class="det">
       <summary>Límites y método</summary>
       <div class="body">
-        El modelo da el suelo estructural, no la coyuntura (sin encuestas). El transporte a 2026 se
-        valida con n=1. La sofisticación (EI, geografía) no supera al modelo simple — resultado válido.
+        <b>Cómo se computa:</b> una <b>matriz de transferencia histórica</b> (4 balotajes) aplicada a la
+        1ª vuelta de 2026 — <b>no</b> inferencia ecológica (esa solo calibra 2018/2022). La banda 95%
+        usa <b>t-Student</b> (n=4 análogos): ancha a propósito.
+        <span style="display:block;margin-top:9px">El modelo da el suelo estructural, no la coyuntura (sin
+        encuestas). La sofisticación (EI, geografía) no supera al modelo simple — resultado válido.
         Riesgo <b>outsider</b>: la transferencia histórica de la derecha puede no replicarse con un
-        candidato atípico; 2014 lo fallan ambos motores.
+        candidato atípico; 2014 lo fallan ambos motores.</span>
         <span style="display:block;margin-top:9px">Pronóstico estadístico independiente de
         <b>GeoAI LATAM</b> · <b>no</b> es resultado oficial de la Registraduría.</span>
         <span style="display:block;margin-top:6px">Código abierto ·

@@ -10,6 +10,10 @@ Uso: python -m src.despliegue.geoparquet
 """
 from __future__ import annotations
 import os, sys
+try:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # consola Windows cp1252 → no tumba prints unicode
+except Exception:
+    pass
 # --- FIX PROJ (trampa conocida: PostGIS rompe pyproj). Apuntar al proj.db del env ANTES de geopandas ---
 _proj = os.path.join(sys.prefix, "Library", "share", "proj")
 if os.path.isfile(os.path.join(_proj, "proj.db")):
@@ -35,9 +39,10 @@ def main():
     mun["dane"] = mun["dane_dpto"].astype(str) + mun["cod_dane"].astype(str)
     mun = mun.rename(columns={"cod_reg": "cod_mpio"})
 
-    # nombres (crosswalk)
+    # nombres + DANE oficial (crosswalk). El crosswalk trae el DANE ya corregido (OVERRIDE: San Andrés
+    # 88001, Providencia 88564), que el dane compuesto de dim_territorio deja en NaN (D1).
     cw = pd.read_parquet("data/interim/prep/crosswalk_territorial.parquet")[
-        ["cod_mpio", "dep_nombre", "mun_nombre"]]
+        ["cod_mpio", "dep_nombre", "mun_nombre", "dane"]].rename(columns={"dane": "dane_cw"})
 
     # R1 2026 por bloque (shares sobre candidatos)
     m26 = margenes(2026)
@@ -65,6 +70,9 @@ def main():
     # ensamblar
     df = mun.merge(cw, on="cod_mpio", how="left").merge(r1, on="cod_mpio", how="left")
     df = df.merge(pr, on="cod_mpio", how="left").merge(ab, on="cod_mpio", how="left")
+    # D1 · preferir el DANE oficial del crosswalk donde exista (corrige San Andrés/Providencia);
+    # fallback al compuesto de dim_territorio para el resto.
+    df["dane"] = df["dane_cw"].where(df["dane_cw"].notna(), df["dane"])
     df = df[df.geometry.notna() & ~df.geometry.is_empty].set_crs(4326, allow_override=True)
     cols = ["cod_mpio", "dane", "dep_nombre", "mun_nombre", "esp_r1", "cep_r1",
             "paloma_r1", "fajardo_r1", "pred_esp_r2", "pred_cep_r2", "ganador_pred",

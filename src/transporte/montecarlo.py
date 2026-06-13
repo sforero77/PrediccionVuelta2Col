@@ -52,7 +52,6 @@ def main():
     B18 = matriz_bloques(2018).values            # ROW × COL
     B22 = matriz_bloques(2022).values
     Mbar = (B18 + B22) / 2
-    spread = np.abs(B18 - B22)                    # dispersión de analogía (proxy de sd)
     iIZQ, iDER = COL_ROLES.index("FIN_IZQ"), COL_ROLES.index("FIN_DER")
     rDER, rELIMD = ROW_ROLES.index("FIN_DER"), ROW_ROLES.index("ELIM_DER")
 
@@ -61,9 +60,12 @@ def main():
     cods = marg_df.index.astype(str).to_numpy()
     masa = marg.sum(axis=0); masa_tot = masa.sum()
 
-    # ruido per-celda base (bootstrap ~4pp) + inflación asimétrica derecha
+    # E4 · ruido per-celda: piso EDITORIAL (no estimado) que representa el error de muestreo/método
+    # (~bootstrap 4pp) más una inflación DELIBERADA en las filas del outsider (De la Espriella) por la
+    # mayor duda sobre su transferencia. La incertidumbre de ANALOGÍA (B18 vs B22) NO va aquí: la lleva
+    # la mezcla convexa de abajo (a∈[-0.15,1.15]); antes se sumaba además `spread*0.6` → doble conteo.
     sd_base = np.full_like(Mbar, 0.04)
-    sd_base[rDER, :] *= 1.8; sd_base[rELIMD, :] *= 1.8      # outsider: más incertidumbre
+    sd_base[rDER, :] *= 1.8; sd_base[rELIMD, :] *= 1.8      # outsider: más incertidumbre (decisión de diseño)
 
     shares = np.empty(N)
     shares_muni = np.empty((N, marg.shape[0]))
@@ -71,8 +73,8 @@ def main():
         # 1) analogía: convexa entre B18/B22 con extrapolación moderada
         a = rng.uniform(-0.15, 1.15)
         M = a * B18 + (1 - a) * B22
-        # 2) ruido per-celda (analogía-spread + base)
-        M = M + rng.normal(0, spread * 0.6 + sd_base)
+        # 2) ruido per-celda base (la analogía ya está en la mezcla convexa → sin `spread`, E4)
+        M = M + rng.normal(0, sd_base)
         # 3) endoso Paloma→De la Espriella: ELIM_DER→FIN_DER hacia ~0.85 (con incertidumbre)
         objetivo = rng.normal(0.85, 0.10)
         peso = rng.uniform(0.3, 0.7)               # cuánto pesa el endoso vs histórico

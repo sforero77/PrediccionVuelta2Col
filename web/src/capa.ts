@@ -40,10 +40,10 @@ export const rClusters = new UniqueValueRenderer({
   // levemente distinto (el azul fuerte del pronóstico es más oscuro) + el título de leyenda.
   // "Derecha eliminada" en oliva, fuera del eje rojo-azul (el morado se leía como "mezcla", C1).
   uniqueValueInfos: [
-    { value: "Bastion Cepeda (izq)", symbol: fill([33, 102, 172, 0.9]), label: "Bastión Cepeda" },
-    { value: "Competido leve-izq", symbol: fill([146, 197, 222, 0.85]), label: "Competido (leve izq.)" },
-    { value: "Derecha+centro", symbol: fill([239, 138, 98, 0.85]), label: "Derecha + centro" },
-    { value: "Bastion Espriella (der)", symbol: fill([178, 24, 43, 0.9]), label: "Bastión De la Espriella" },
+    { value: "Bastion Cepeda (izq)", symbol: fill([...DIVERG.izqFuerte, 0.9]), label: "Bastión Cepeda" },
+    { value: "Competido leve-izq", symbol: fill([...DIVERG.izqMedio, 0.85]), label: "Competido (leve izq.)" },
+    { value: "Derecha+centro", symbol: fill([...DIVERG.derMedio, 0.85]), label: "Derecha + centro" },
+    { value: "Bastion Espriella (der)", symbol: fill([...DIVERG.derFuerte, 0.9]), label: "Bastión De la Espriella" },
     { value: "Derecha-eliminada", symbol: fill([154, 140, 70, 0.9]), label: "Derecha eliminada (atípico)" },
   ],
 });
@@ -52,11 +52,11 @@ export const rR1 = new ClassBreaksRenderer({
   field: "esp_r1",
   legendOptions: { title: "Cuota De la Espriella · 1ª vuelta (%)" },
   classBreakInfos: [
-    { minValue: 0, maxValue: 30, symbol: fill([33, 102, 172, 0.9]), label: "Cepeda fuerte" },
-    { minValue: 30, maxValue: 45, symbol: fill([146, 197, 222, 0.8]), label: "Cepeda" },
+    { minValue: 0, maxValue: 30, symbol: fill([...DIVERG.izqFuerte, 0.9]), label: "Cepeda fuerte" },
+    { minValue: 30, maxValue: 45, symbol: fill([...DIVERG.izqMedio, 0.8]), label: "Cepeda" },
     { minValue: 45, maxValue: 55, symbol: fill([...DIVERG.empate, 0.85]), label: "Parejo" },
-    { minValue: 55, maxValue: 70, symbol: fill([239, 138, 98, 0.85]), label: "De la Espriella" },
-    { minValue: 70, maxValue: 100, symbol: fill([178, 24, 43, 0.9]), label: "De la Espriella fuerte" },
+    { minValue: 55, maxValue: 70, symbol: fill([...DIVERG.derMedio, 0.85]), label: "De la Espriella" },
+    { minValue: 70, maxValue: 100, symbol: fill([...DIVERG.derFuerte, 0.9]), label: "De la Espriella fuerte" },
   ],
 });
 

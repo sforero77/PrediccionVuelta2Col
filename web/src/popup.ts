@@ -40,12 +40,13 @@ function grafico(a: Record<string, any>): HTMLElement {
   // pronóstico 2ª vuelta: barra dividida + rango de confianza
   const esp = +a.pred_esp_r2 || 0, cep = +a.pred_cep_r2 || 0;
   const lo = +a.pred_lo || 0, hi = +a.pred_hi || 0;
-  cont.append(rotulo("Pronóstico 2ª vuelta (cuota De la Espriella)"));
+  // la banda va en el rótulo (visible sin scroll), no solo en la mini-escala de abajo
+  cont.append(rotulo(`Pronóstico 2ª vuelta · banda ${lo.toFixed(0)}–${hi.toFixed(0)}%`));
   const split = el("div", "position:relative;height:22px;border-radius:6px;overflow:hidden;display:flex;font-family:ui-monospace,monospace;font-size:10.5px");
   const espR = Math.round(esp), cepR = 100 - espR;   // redondeo complementario: siempre suman 100%
   split.append(
-    el("div", `width:${esp}%;background:${C.der};color:#fff;display:flex;align-items:center;padding-left:6px`, `${espR}%`),
-    el("div", `width:${cep}%;background:${C.izq};color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:6px`, `${cepR}%`),
+    el("div", `width:${esp}%;background:${C.der};color:#fff;display:flex;align-items:center;padding-left:6px;white-space:nowrap;overflow:hidden`, `Espriella ${espR}%`),
+    el("div", `width:${cep}%;background:${C.izq};color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;white-space:nowrap;overflow:hidden`, `${cepR}% Cepeda`),
   );
   cont.appendChild(split);
   // banda de confianza (lo–hi) bajo la barra
@@ -68,9 +69,23 @@ function grafico(a: Record<string, any>): HTMLElement {
   return cont;
 }
 
+// "BOGOTA. D.C., BOGOTA D.C." → "Bogotá D.C." no es recuperable (el dato viene sin tildes),
+// pero sí: Title Case, normalizar "D.C." y omitir el departamento cuando duplica al municipio.
+function titleCase(s: string): string {
+  return (s || "").toLowerCase()
+    .replace(/(^|[\s(.-])([a-záéíóúñü])/g, (_, p, c) => p + c.toUpperCase())
+    .replace(/\bD\.?\s*C\.?/gi, "D.C.").replace(/\.\s*D\.C\./g, " D.C.");
+}
+function tituloPopup(ev: any): string {
+  const a = ev?.graphic?.attributes || {};
+  const m = titleCase(a.mun_nombre), d = titleCase(a.dep_nombre);
+  const igual = !d || m.replace(/[.\s]/g, "") === d.replace(/[.\s]/g, "");
+  return igual ? m : `${m}, ${d}`;
+}
+
 export function popupRico() {
   return new PopupTemplate({
-    title: "{mun_nombre}, {dep_nombre}",
+    title: tituloPopup as any,
     overwriteActions: true,
     actions: [] as any,
     expressionInfos: [

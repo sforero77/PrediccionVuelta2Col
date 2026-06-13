@@ -5,6 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Balotaje 2026 · Pronóstico territorial</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0c0b'/%3E%3Cpath d='M16 5a11 11 0 000 22z' fill='%232166ac'/%3E%3Cpath d='M16 5a11 11 0 010 22z' fill='%23c0392b'/%3E%3C/svg%3E" />
+  <meta name="description" content="Pronóstico territorial del balotaje presidencial Colombia 2026 (De la Espriella vs. Cepeda): empate técnico, con la incertidumbre a la vista. Mapa municipal reproducible · GeoAI LATAM." />
+  <!-- TODO: reemplazar el dominio por el de despliegue real y subir web/public/og.png (1200×630) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GeoAI LATAM" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:title" content="Balotaje 2026 · Pronóstico territorial" />
+  <meta property="og:description" content="De la Espriella vs. Cepeda — empate técnico (mediana 50.2%, banda [37–63]). Mapa municipal del pronóstico, reproducible." />
+  <meta property="og:url" content="https://geoai-latam.github.io/PrediccionVuelta2Col/" />
+  <meta property="og:image" content="https://geoai-latam.github.io/PrediccionVuelta2Col/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Balotaje 2026 · Pronóstico territorial" />
+  <meta name="twitter:description" content="De la Espriella vs. Cepeda — empate técnico (50.2%, banda [37–63]). GeoAI LATAM." />
+  <meta name="twitter:image" content="https://geoai-latam.github.io/PrediccionVuelta2Col/og.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -26,14 +41,32 @@
     .kicker::before{content:"";width:16px;height:1px;background:var(--ink-faint)}
     h1{font-family:var(--fd);font-weight:600;font-size:34px;line-height:1;letter-spacing:-.01em;margin:0}
     .sub{font-size:12.5px;color:var(--ink-dim);margin:8px 0 0}
-    .verdict{margin:16px 0 4px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
-    .verdict .lbl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
-    .verdict .big{font-family:var(--fd);font-size:21px;margin:4px 0 2px}
-    /* orientación unificada con el popup y las matrices: cuota De la Espriella (rojo) a la izquierda */
-    .bar{height:10px;border-radius:5px;margin:10px 0 6px;background:linear-gradient(90deg,var(--der) 0%,var(--der) 44%,var(--neutral) 48%,var(--neutral) 52%,var(--izq) 56%,var(--izq) 100%);position:relative}
-    .bar .mid{position:absolute;left:50%;top:-3px;width:1px;height:16px;background:var(--ink)}
-    .barnums{display:flex;justify-content:space-between;font-family:var(--fm);font-size:10.5px;color:var(--ink-dim)}
-    .band{font-size:11.5px;color:var(--ink-dim);margin-top:8px;line-height:1.5}
+    .verdict{margin:18px 0 4px;padding:17px 17px 15px;border:1px solid var(--line);border-radius:14px;background:var(--panel-2);box-shadow:0 1px 0 rgba(243,239,231,.045) inset}
+    .verdict .lbl{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+    .verdict .big{font-family:var(--fd);font-weight:600;font-size:29px;line-height:1;letter-spacing:-.018em;margin:6px 0 8px}
+    .takeaway{font-size:12.5px;color:var(--ink-dim);line-height:1.5;margin-bottom:20px}
+    .takeaway b{color:var(--ink)}
+    /* gauge ÚNICO: líder + margen + banda 95% + posición del valor, todo en un visual */
+    .gauge{margin:0 0 14px;padding-top:19px}
+    .track{position:relative;height:11px;border-radius:6px;
+      background:linear-gradient(90deg,var(--der) 0%,var(--der) 32%,var(--neutral) 47%,var(--neutral) 53%,var(--izq) 68%,var(--izq) 100%)}
+    .band95{position:absolute;top:0;height:11px;border-radius:6px;background:rgba(243,239,231,.15);box-shadow:0 0 0 1px rgba(243,239,231,.16) inset}
+    .track .mid{position:absolute;left:50%;top:-3px;width:1px;height:17px;background:rgba(243,239,231,.5)}
+    .track .pt{position:absolute;top:-4px;width:3px;height:19px;border-radius:1.5px;background:var(--ink);transform:translateX(-50%);box-shadow:0 0 7px rgba(243,239,231,.55)}
+    .track .ptlbl{position:absolute;top:-20px;transform:translateX(-50%);font-family:var(--fm);font-size:10.5px;color:var(--ink);white-space:nowrap}
+    .gends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-dim);margin-top:10px}
+    .vfacts{font-family:var(--fm);font-size:11.5px;color:var(--ink-dim);border-top:1px solid var(--line-soft);padding-top:12px}
+    .vfacts b{color:var(--ink);font-weight:500}
+    .resumen{font-size:12px;color:var(--ink-dim);line-height:1.6;margin-top:15px;padding-top:13px;border-top:1px solid var(--line-soft)}
+    /* detalle plegable: disponible para quien quiera, oculto por defecto */
+    details.det{margin-top:16px;border-top:1px solid var(--line-soft);padding-top:10px}
+    details.det summary{font-size:11.5px;letter-spacing:.02em;color:var(--ink-faint);cursor:pointer;list-style:none}
+    details.det summary::-webkit-details-marker{display:none}
+    details.det summary::before{content:"▸  ";color:var(--ink-faint)}
+    details.det[open] summary::before{content:"▾  "}
+    details.det .body{font-size:11px;color:var(--ink-faint);line-height:1.55;margin-top:9px}
+    details.det .body b{color:var(--ink-dim);font-weight:600}
+    details.det .body a{color:var(--ink-dim)}
     .seclabel{font-size:11px;font-weight:500;letter-spacing:.02em;color:var(--ink-faint);margin:18px 0 8px;display:flex;align-items:center;gap:10px}
     .seclabel::after{content:"";flex:1;height:1px;background:var(--line-soft)}
     .views{display:flex;flex-direction:column;gap:6px}
@@ -48,9 +81,16 @@
     #ctrls{position:absolute;top:calc(16px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));z-index:11;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
     #ctrls arcgis-search{width:288px;max-width:min(288px, calc(100vw - 32px))}
     #leyenda{position:absolute;right:16px;bottom:16px;z-index:11;background:var(--panel);
-      border:1px solid var(--line);border-radius:12px;padding:6px 8px;box-shadow:var(--shadow);max-width:260px}
+      border:1px solid var(--line);border-radius:12px;padding:6px 8px;box-shadow:var(--shadow);max-width:300px;overflow:hidden}
     #leyenda .lt{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);padding:4px 6px 2px}
-    #leyenda arcgis-legend{display:block;--calcite-color-foreground-1:transparent;--calcite-color-text-1:var(--ink-dim)}
+    #leyenda arcgis-legend{display:block;max-width:100%;--calcite-color-foreground-1:transparent;--calcite-color-text-1:var(--ink-dim)}
+    #pintando{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;display:none;
+      font-family:var(--fm);font-size:11px;color:var(--ink-dim);background:var(--panel);
+      border:1px solid var(--line);border-radius:8px;padding:6px 11px;box-shadow:var(--shadow)}
+    /* los títulos humanos son más largos: forzar wrap dentro del cuadro (la leyenda Esri no recorta sola) */
+    #leyenda .esri-legend{width:auto !important;max-width:100%}
+    #leyenda .esri-widget__heading,#leyenda .esri-legend__layer-caption,
+    #leyenda .esri-legend__layer-cell--info{white-space:normal;overflow-wrap:anywhere}
     /* móvil: el panel pasa a hoja inferior deslizable; el mapa queda visible arriba */
     @media (max-width:640px){
       #panel{top:auto;bottom:0;left:0;right:0;width:auto;max-width:none;
@@ -73,24 +113,30 @@
     <arcgis-zoom reference-element="#map"></arcgis-zoom>
     <arcgis-home reference-element="#map"></arcgis-home>
   </div>
-  <div id="leyenda"><div class="lt">Leyenda</div><arcgis-legend reference-element="#map"></arcgis-legend></div>
+  <div id="leyenda"><div class="lt" id="leyti">Leyenda</div><arcgis-legend reference-element="#map"></arcgis-legend></div>
+  <div id="pintando">Dibujando el mapa…</div>
 
   <aside id="panel">
     <p class="kicker">GeoAI LATAM · Pronóstico estructural</p>
-    <a href="historia.html" style="display:inline-block;margin-bottom:10px;font-size:12.5px;color:var(--ink-dim);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 11px">← Ver la historia del proceso</a>
+    <a href="historia.html" style="display:inline-block;margin-bottom:10px;font-size:12.5px;color:var(--ink-dim);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 11px">Cómo se hizo este pronóstico →</a>
     <h1>Balotaje 2026</h1>
-    <p class="sub">De la Espriella vs. Cepeda · 21 de junio · matriz de transferencia histórica aplicada a la 1ª vuelta de 2026</p>
+    <p class="sub">De la Espriella vs. Cepeda · 21 de junio de 2026</p>
 
     <div class="verdict">
       <div class="lbl">Veredicto</div>
       <div class="big">Empate técnico</div>
-      <div class="bar"><span class="mid"></span></div>
-      <div class="barnums"><span>De la Espriella</span><span>50%</span><span>Cepeda</span></div>
-      <div class="band">Mediana: <b style="color:var(--ink)">De la Espriella <span id="v-punto">50.2</span>%</b> de votos válidos
-        (calibrada por validación cruzada) — favorito por un margen <b style="color:var(--ink)">mínimo</b>.
-        <b style="color:var(--ink)">P(victoria) <span id="v-pwin">51</span>% vs <span id="v-pcep">49</span>%.</b> Banda 95%:
-        <b style="color:var(--ink)">[<span id="v-lo">37</span>%, <span id="v-hi">63</span>%]</b>. Con solo <span id="v-n">4</span> balotajes análogos,
-        <b style="color:var(--ink)">no se puede llamar con confianza.</b></div>
+      <div class="takeaway">De la Espriella, favorito por un margen <b>mínimo</b> — con solo
+        <span id="v-n">4</span> balotajes análogos, no se puede llamar.</div>
+      <div class="gauge">
+        <div class="track">
+          <span class="band95" id="g-band" style="left:37%;width:26%"></span>
+          <span class="mid"></span>
+          <span class="pt" id="v-pt" style="left:49.8%"></span><span class="ptlbl" id="v-ptlbl" style="left:49.8%">50.2%</span>
+        </div>
+        <div class="gends"><span>De la Espriella</span><span>Cepeda</span></div>
+      </div>
+      <div class="vfacts">Banda 95% <b>[<span id="v-lo">37</span>–<span id="v-hi">63</span>]</b> &nbsp;·&nbsp;
+        P(victoria) <b><span id="v-pwin">51</span>%</b></div>
     </div>
 
     <div class="seclabel">Mapas</div>
@@ -98,23 +144,25 @@
 
     <div class="limites" id="comoselee"></div>
 
-    <div class="seclabel">Resumen nacional</div>
-    <div id="resumen" style="font-size:12.5px;color:var(--ink-dim);line-height:1.7">calculando…</div>
-    <label style="display:flex;align-items:center;gap:8px;margin-top:11px;font-size:12.5px;color:var(--ink-dim);cursor:pointer">
+    <div id="resumen" class="resumen">calculando…</div>
+    <label id="empwrap" style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--ink-dim);cursor:pointer">
       <input type="checkbox" id="empates" style="accent-color:var(--ink)" /> Resaltar municipios en empate (48–52%)
     </label>
 
-    <div class="limites">
-      <b>Límites:</b> el modelo da el suelo estructural, no la coyuntura (sin encuestas).
-      El transporte a 2026 se valida con n=1. La sofisticación (EI, geografía) no supera al
-      modelo simple — resultado válido. Riesgo <b>outsider</b>: la transferencia histórica de
-      la derecha puede no replicarse con un candidato atípico; 2014 lo fallan ambos motores.
-      <span style="display:block;margin-top:9px;color:var(--ink-faint)">Pronóstico estadístico
-      independiente de <b>GeoAI LATAM</b> · <b>no</b> es resultado oficial de la Registraduría.</span>
-      <span style="display:block;margin-top:6px">Código abierto · reproducible ·
-      <a href="https://github.com/GeoAI-LATAM/PrediccionVuelta2Col" style="color:var(--ink-dim)">repositorio</a> ·
-      <a href="historia.html" style="color:var(--ink-dim)">metodología</a></span>
-    </div>
+    <details class="det">
+      <summary>Límites y método</summary>
+      <div class="body">
+        El modelo da el suelo estructural, no la coyuntura (sin encuestas). El transporte a 2026 se
+        valida con n=1. La sofisticación (EI, geografía) no supera al modelo simple — resultado válido.
+        Riesgo <b>outsider</b>: la transferencia histórica de la derecha puede no replicarse con un
+        candidato atípico; 2014 lo fallan ambos motores.
+        <span style="display:block;margin-top:9px">Pronóstico estadístico independiente de
+        <b>GeoAI LATAM</b> · <b>no</b> es resultado oficial de la Registraduría.</span>
+        <span style="display:block;margin-top:6px">Código abierto ·
+        <a href="https://github.com/GeoAI-LATAM/PrediccionVuelta2Col">repositorio</a> ·
+        <a href="historia.html">metodología</a></span>
+      </div>
+    </details>
   </aside>
 
   <script type="module" src="/src/main.ts"></script>

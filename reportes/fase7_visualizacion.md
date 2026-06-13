@@ -131,3 +131,64 @@ OOS/analogía). Decisión adoptada: **solo composición** (`banda_municipal()` e
 (Se evaluó y descartó combinar en cuadratura con el error OOS común: reproduciría la banda nacional
 por municipio pero mezclaría dos preguntas distintas. La opción elegida mantiene la banda municipal
 como medida limpia de incertidumbre de transferencia local.)
+
+---
+
+## Adenda · Ronda 3 (auditoría UX en vivo, 10-jun)
+
+Auditoría heurística con navegación real (Nielsen + WCAG, desktop ~1536px). Hallazgos P0–P2
+triageados y aplicados en código:
+
+| Hallazgo R3 | Fix aplicado |
+|---|---|
+| 1.1 Pantallas negras en el scrolly | steps 90vh→72vh, tarjetas inactivas opacidad .22→.6, dots de progreso fijos (01–08) sincronizados con el paso activo |
+| 1.2 Texto ilegible sobre el mapa | tarjetas con fondo sólido `rgba(13,12,11,.92)` permanente; text-shadow en el hero |
+| 1.4 Sin feedback al clic | cursor `pointer` con hitTest throttled (120ms) sobre municipios y puestos |
+| 2.1–2.4 Leyenda técnica | `legendOptions.title` humanos en los 4 renderers + variable de tamaño ("Cuota predicha de De la Espriella (%)", no `pred_esp_r2`); "others" eliminado de clusters/abstención/R1 |
+| 2.3 Título estático | `capa.title` dinámico por vista (la leyenda lo refleja) |
+| 2.5 Leyenda no refleja el toggle | título de leyenda cambia a "resaltando empate 48–52% (resto atenuado)" |
+| 3.1 Título popup "BOGOTA. D.C., BOGOTA D.C." | Title Case + normalización D.C. + dedupe municipio/departamento |
+| 3.2 Banda oculta bajo scroll | banda en el rótulo del bloque ("Pronóstico 2ª vuelta · banda 43–55%") |
+| 3.3 Split sin nombres | "Espriella 49%" / "51% Cepeda" dentro de las barras |
+| 4.1 Tick del valor invisible | marcador grueso etiquetado ("50.2%") posicionado desde resumen.json; eje 50% atenuado |
+| 4.2 Exceso de negritas | solo 2 elementos en negrita (mediana y banda) |
+| 4.4 Flecha "←" confusa | "Cómo se hizo este pronóstico →" |
+| 4.5 Checkbox sin efecto en otras vistas | visible solo en "¿Quién gana?"; efecto se limpia al salir |
+| 5.1 Empate confundible con basemap | `DIVERG.empate` → beige cálido #f0e2aa, opacidad .85 (también "Parejo" en R1) |
+| 5.3 Buscador genérico | fuente municipios re-aplicada en `arcgisReady` + placeholder "Busca tu municipio…" |
+| 6.1 Scrollcue invisible | 13.5px, color dim, animación bob |
+| 6.2/6.3 Matrices sin encabezado/fila | encabezado "→ Espriella · Cepeda" coloreado; fila Fajardo resaltada |
+
+**Diferidos (requieren sesión en vivo / dispositivo):** 1.3 congelamiento del popup (perfilar
+re-render), 4.6 loading state al cambiar de modo, 5.2 simulador de daltonismo, 7 a11y
+teclado/lector + móvil real (TU7).
+
+---
+
+## Adenda · Ronda 4 (auditoría cartográfica, 10-jun)
+
+Auditoría de colores, bordes y simbología por modo, con acercamientos regionales. Aplicado:
+
+| Hallazgo R4 | Fix aplicado |
+|---|---|
+| A1 Bordes sin jerarquía | **Capa departamental** (contorno claro 1.1px, sin relleno) generada por `web_data.py` disolviendo los municipios del parquet → `departamentos_2026.geojson`; en explorador e historia |
+| A2 Borde oscuro invisible sobre rellenos oscuros | Borde municipal a **gris medio** `rgba(110,110,110,.5)` 0.4px — contrasta sobre claros y oscuros |
+| A3 Etiquetas basemap encima/en inglés | `limpiarEtiquetasBasemap()`: oculta capas de estilo Admin0/marinas/bathymetry del reference layer (conserva ciudades); defensivo ante cambios de estilo |
+| A4/C1 Colores ambiguos entre modos + morado | Clusters en **versión desaturada** con borde más marcado; "Derecha eliminada" a **verde oliva** (fuera del eje rojo-azul) con etiqueta "(caso atípico)" |
+| B1 El rojo domina perceptualmente | `DIVERG.izqFuerte` #2166ac→**#195596**: luminancia en gris ≈74 ≈ la del rojo fuerte (≈72) |
+| B2 Sin feedback hover/selección | **highlight del polígono al hover** (layerView.highlight + highlightOptions beige), además del cursor pointer |
+| B3 Blanco del resaltado fuera de leyenda | bloom 1.4→**0.8**: el resaltado conserva el beige de la leyenda |
+| D1 Énfasis luminoso invertido en abstención | Rampa **tipo magma** (oscuro→amarillo brillante): lo que brilla es la abstención ALTA (el dato de legitimidad); etiqueta ">65% · abstención crítica" |
+| D2 Media nacional sin anclar | Etiqueta de clase "35–45% · incluye la media nacional (42%)" |
+| E1 Sobreploteo de puestos | Opacidad .55→**.4**, sin outline, radios menores, **blendMode "screen"**: la acumulación comunica densidad (las ciudades brillan) |
+| A6/4.6 parcial | Indicador **"Dibujando el mapa…"** mientras `layerView.updating` (coroplético y puestos) |
+
+**Aciertos confirmados por el auditor (sin cambio):** esquemas correctos por modo, breaks simétricos,
+beige de empate, blanco neutro en puestos, etiquetas de ciudades.
+
+**Diferidos:** E2 escalado perceptual declarado (Flannery), B1-futuro vista ponderada por población
+(cartograma), A6 completo (teselas vectoriales/feature reduction), A5 verificación "sin datos" (hoy
+0 municipios fuera de clase — n/a).
+
+**⚠️ Requiere regenerar:** `python -m src.despliegue.web_data` (crea `departamentos_2026.geojson`;
+sin él la capa de límites 404ea) + `npm run build`.

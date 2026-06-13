@@ -23,8 +23,14 @@ Popups por municipio (1ª vuelta, pronóstico 2ª, cluster, abstención) y leyen
 
 ## Datos
 `public/data/pronostico_2026.geojson` (**1.121 municipios** colombianos) — generado desde
-`salida/despliegue/pronostico_2026.parquet` (geometría simplificada ~300 m).
+`salida/despliegue/pronostico_2026.parquet` (geometría DANE completa, sin simplificar).
 Regenerar: `python -m src.despliegue.web_data` (excluye exterior/`CONSULADOS` y placeholders).
+
+**Fuente de los parquets:** `web_data.py` baja los 4 parquets desde **Cloudflare R2**
+(`…r2.dev/predicciones/…`, con User-Agent de navegador) y cae a la copia **local** si R2 falla —
+así el visor se regenera sin el árbol de datos local. La caché va a `data/_remoto/` (gitignored).
+Las **matrices** (`matrices.json`) siguen leyéndose de los CSV locales `data/interim/geografico/`
+(no están en R2); para un regen 100% portable habría que subir esos CSV también.
 
 ## Trazabilidad de cifras (single source of truth)
 Todas las cifras de cara al público salen del reporte de pronóstico desplegado

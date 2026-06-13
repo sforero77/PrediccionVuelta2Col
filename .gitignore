@@ -2,6 +2,7 @@
 data/raw/**
 data/interim/**
 data/processed/**
+data/_remoto/**
 !data/**/.gitkeep
 *.parquet
 *.geojson

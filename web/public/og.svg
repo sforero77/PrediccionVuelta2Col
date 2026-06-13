@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="vig" cx="34%" cy="38%" r="80%">
+      <stop offset="52%" stop-color="#0d0c0b" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.55"/>
+    </radialGradient>
+    <linearGradient id="gauge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b2182b"/>
+      <stop offset="32%" stop-color="#c0392b"/>
+      <stop offset="47%" stop-color="#8a857a"/>
+      <stop offset="53%" stop-color="#8a857a"/>
+      <stop offset="68%" stop-color="#2166ac"/>
+      <stop offset="100%" stop-color="#195596"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#0d0c0b"/>
+  <rect width="1200" height="630" fill="url(#vig)"/>
+
+  <text x="80" y="104" font-family="'IBM Plex Mono',monospace" font-size="21" letter-spacing="3" fill="#6c675d">GEOAI LATAM · PRONÓSTICO TERRITORIAL</text>
+
+  <text x="76" y="206" font-family="Georgia,'Times New Roman',serif" font-size="94" font-weight="600" fill="#f3efe7">Balotaje 2026</text>
+  <text x="80" y="252" font-family="system-ui,Arial,sans-serif" font-size="27" fill="#a7a195">De la Espriella vs. Cepeda · 21 de junio de 2026</text>
+
+  <text x="80" y="358" font-family="Georgia,serif" font-size="62" font-weight="600" fill="#f3efe7">Empate técnico</text>
+
+  <!-- gauge -->
+  <rect x="80" y="420" width="700" height="20" rx="10" fill="url(#gauge)"/>
+  <rect x="336" y="420" width="182" height="20" rx="10" fill="#f3efe7" opacity="0.16"/>
+  <rect x="429" y="412" width="2" height="36" fill="#f3efe7" opacity="0.5"/>
+  <rect x="426" y="410" width="5" height="40" rx="2.5" fill="#f3efe7"/>
+  <text x="429" y="398" font-family="'IBM Plex Mono',monospace" font-size="22" fill="#f3efe7" text-anchor="middle">50.2%</text>
+  <text x="80" y="474" font-family="system-ui,Arial,sans-serif" font-size="20" fill="#a7a195">De la Espriella</text>
+  <text x="780" y="474" font-family="system-ui,Arial,sans-serif" font-size="20" fill="#a7a195" text-anchor="end">Cepeda</text>
+
+  <text x="80" y="542" font-family="'IBM Plex Mono',monospace" font-size="23" fill="#a7a195">Banda 95% [37–63]  ·  P(victoria) 51%</text>
+  <text x="80" y="588" font-family="system-ui,Arial,sans-serif" font-size="17" fill="#6c675d">Pronóstico estadístico independiente · no es resultado oficial de la Registraduría</text>
+</svg>

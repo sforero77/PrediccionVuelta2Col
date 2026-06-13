@@ -30,7 +30,7 @@
       --shadow:0 16px 44px -20px rgba(0,0,0,.85);
       --fd:"Fraunces",Georgia,serif; --fb:"Schibsted Grotesk",system-ui,sans-serif; --fm:"IBM Plex Mono",monospace;
     }
-    *{box-sizing:border-box} html,body{margin:0;height:100%;width:100%;background:var(--bg);font-family:var(--fb);color:var(--ink)}
+    *{box-sizing:border-box} html,body{margin:0;height:100%;width:100%;overflow:hidden;background:var(--bg);font-family:var(--fb);color:var(--ink)}
     arcgis-map{height:100%;width:100%} ::selection{background:var(--ink);color:var(--bg)}
     /* A1 · foco visible de alto contraste en TODOS los controles (WCAG 2.4.7). Nunca quitar sin reemplazo */
     :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:inherit}
@@ -40,10 +40,13 @@
       border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;transition:top .2s}
     .skip:focus{top:8px}
     /* overlay de carga: cubre el mapa hasta que la capa hace su primer paint (baja parquet + WASM) */
-    #loading{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;gap:16px;
+    /* position:fixed (no absolute): se ancla al viewport y NO contribuye al scroll del documento,
+       así durante la carga la página no puede bajar y revelar el panel (bug móvil) */
+    #loading{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:16px;
       align-items:center;justify-content:center;background:var(--bg);color:var(--ink-dim);
-      font-family:var(--fm);font-size:11px;letter-spacing:.18em;text-transform:uppercase;transition:opacity .5s ease}
-    #loading.oculto{opacity:0;pointer-events:none}
+      font-family:var(--fm);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+      transition:opacity .5s ease,visibility 0s linear .5s}
+    #loading.oculto{opacity:0;pointer-events:none;visibility:hidden}
     #loading .sp{width:26px;height:26px;border:2px solid rgba(243,239,231,.14);border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
     #panel{position:absolute;top:calc(16px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));z-index:10;width:340px;max-height:calc(100vh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -111,7 +114,10 @@
     #leyenda .esri-legend__layer-cell--info{white-space:normal;overflow-wrap:anywhere}
     /* móvil: GAVETA inferior — peek (solo el handle) + tap para abrir; el mapa queda libre */
     @media (max-width:640px){
-      #panel{top:auto;bottom:0;left:0;right:0;width:auto;max-width:none;
+      /* position:fixed: la gaveta se ancla al viewport. Antes era absolute (heredado) y el peek
+         trasladado por translateY agrandaba el alto scrolleable del documento → la página scrolleaba
+         y el gesto "jalar la gaveta" movía la PÁGINA en vez de abrir/scrollear la gaveta (bug). */
+      #panel{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-width:none;
         max-height:85vh;max-height:85dvh;   /* vh = fallback si el navegador no soporta dvh */
         border-radius:18px 18px 0 0;padding:0 16px max(16px,env(safe-area-inset-bottom));overflow:hidden;
         animation:none;transform:translateY(calc(100% - 54px - env(safe-area-inset-bottom)));
@@ -136,13 +142,15 @@
       #leyenda.colapsada #ley-toggle .chev{transform:rotate(180deg)}
       #pintando{bottom:calc(64px + env(safe-area-inset-bottom))}
       h1{font-size:26px}
-      /* V1 · en la gaveta, el selector de mapas y "Cómo se lee" suben justo bajo el handle (sticky),
-         para alcanzarlos sin scrollear más allá del veredicto. order no altera el orden DOM/lector. */
-      #panel{display:flex;flex-direction:column}
-      #sheet-handle{order:-2}
-      .seclabel,#views,#comoselee{order:-1}
+      /* V1 · el handle (primer hijo del panel + position:sticky) queda pinneado arriba al scrollear;
+         el contenido fluye en orden natural (título → veredicto → mapas) y la gaveta ya scrollea hasta
+         el final con el fix de bottom-sheet (position:fixed). Sin flex/order frágil. */
       /* V2 · la leyenda (z-index 11) tapaba la gaveta abierta (z-index 10); bajarla bajo la gaveta */
       #leyenda{z-index:9}
+      /* la barra de controles (buscar/zoom/home, z-index 11) flotaba SOBRE la gaveta abierta;
+         ocultarla mientras la gaveta está abierta (clase puesta por configurarMovil) */
+      #ctrls{transition:opacity .2s ease}
+      body.gaveta-abierta #ctrls{opacity:0;pointer-events:none}
     }
     @media (prefers-reduced-motion:reduce){
       *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}

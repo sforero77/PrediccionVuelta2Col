@@ -52,7 +52,7 @@ function montarPanel() {
       document.querySelectorAll(".vbtn").forEach((x) => { x.classList.remove("on"); x.setAttribute("aria-checked", "false"); });
       b.classList.add("on"); b.setAttribute("aria-checked", "true");
       lee.innerHTML = `<b>Cómo se lee:</b> ${v.lee}`;
-      if (esMovil()) document.getElementById("panel")?.classList.remove("abierto");   // cerrar la gaveta para ver el mapa
+      if (esMovil()) sincronizarGaveta(false);   // cerrar la gaveta para ver el mapa (re-aplica inert/aria/ctrls)
     };
     cont.appendChild(b);
   });
@@ -172,29 +172,40 @@ function indicadorPintado() {
 
 const esMovil = () => window.matchMedia("(max-width: 640px)").matches;
 
+// Estado único de la gaveta móvil: abre/cierra el panel y SINCRONIZA todo lo dependiente — clase en
+// body (el CSS oculta la barra de controles que flotaba encima), aria-expanded, el texto del handle
+// e `inert` del contenido (A8). Lo invocan el handle, el cambio de vista y el cambio de breakpoint,
+// para que el estado nunca quede inconsistente.
+function sincronizarGaveta(abierto: boolean) {
+  const panel = document.getElementById("panel");
+  if (!panel) return;
+  panel.classList.toggle("abierto", abierto);
+  document.body.classList.toggle("gaveta-abierta", abierto);
+  document.getElementById("sheet-handle")?.setAttribute("aria-expanded", String(abierto));   // V3
+  const label = document.getElementById("sheet-label");
+  if (label) label.textContent = abierto ? "Cerrar" : "Ver veredicto y mapas";
+  // inert solo cuando está CERRADA y en móvil (queda fuera de pantalla); abierta o desktop → interactivo
+  Array.from(panel.children).forEach((c) => {
+    if (c.id !== "sheet-handle") (c as HTMLElement).toggleAttribute("inert", !abierto && esMovil());
+  });
+}
+
 // Móvil: el panel es una GAVETA (peek + tap para abrir) y la leyenda un chip colapsable.
 // En desktop estos elementos no hacen nada (handle oculto por CSS; toggle no colapsa).
 function configurarMovil() {
   const panel = document.getElementById("panel");
-  const handle = document.getElementById("sheet-handle");
-  // A8 · con la gaveta plegada en móvil, su contenido queda fuera de pantalla pero seguiría siendo
-  // tabulable; `inert` lo retira del foco y del árbol de accesibilidad (WCAG 2.4.3).
-  const setInert = (cerrado: boolean) => {
-    if (!panel) return;
-    Array.from(panel.children).forEach((c) => {
-      if (c.id !== "sheet-handle") (c as HTMLElement).toggleAttribute("inert", cerrado && esMovil());
-    });
-  };
-  handle?.addEventListener("click", () => {
-    const abierto = panel?.classList.toggle("abierto") ?? false;
-    handle.setAttribute("aria-expanded", String(abierto));   // V3 · estado para lector de pantalla
-    setInert(!abierto);
-  });
   const ley = document.getElementById("leyenda");
   const leyToggle = document.getElementById("ley-toggle");
+  document.getElementById("sheet-handle")?.addEventListener("click",
+    () => sincronizarGaveta(!panel?.classList.contains("abierto")));
   leyToggle?.addEventListener("click", () => { if (esMovil()) ley?.classList.toggle("colapsada"); });
-  if (esMovil()) { ley?.classList.add("colapsada"); setInert(true); }   // gaveta y leyenda arrancan plegadas
+  if (esMovil()) { ley?.classList.add("colapsada"); sincronizarGaveta(false); }   // gaveta y leyenda plegadas
   else { leyToggle?.setAttribute("tabindex", "-1"); }   // A6 · en desktop el toggle no hace nada → no es tab-stop
+  // re-sincronizar al cruzar el breakpoint (rotación/resize): evita estado inconsistente (inert, clases)
+  window.matchMedia("(max-width: 640px)").addEventListener("change", (e) => {
+    if (e.matches) { ley?.classList.add("colapsada"); sincronizarGaveta(panel?.classList.contains("abierto") ?? false); }
+    else { ley?.classList.remove("colapsada"); sincronizarGaveta(false); }
+  });
 }
 
 const TIMEOUT_CARGA_MS = 15000;   // AR9 · red de seguridad: nunca dejar el overlay pegado

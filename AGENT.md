@@ -54,7 +54,18 @@ Ejecutar con el intérprete del env directamente (Windows: NO `conda run`).
 - **Ante cualquier discrepancia de datos: detenerse y reportar**, no imputar en silencio.
 - No optimizar prematuramente; el plazo manda. Ruta crítica: 2018+2022.
 
+## Web / Fase 7 (visor `web/`)
+- Vanilla TS + Vite + ArcGIS Maps SDK 5.0. Detalle en `web/README.md` y `reportes/fase7_visualizacion.md`.
+- **Datos 100% desde Cloudflare R2** (`…r2.dev/predicciones/`), nada en el host. Municipios vía
+  **`ParquetLayer`** (beta, validado con R2) → `FeatureLayer`; puestos/deptos vía `GeoJSONLayer`-R2;
+  `matrices.json`/`resumen.json` vía `fetch`-R2. URLs en `web/src/config.ts` (`DATA`).
+- Requiere assets del SDK same-origin (`esriConfig.assetsPath="/assets"` + `scripts/copy-assets.mjs`).
+- `python -m src.despliegue.web_data` lee insumos **desde R2** y emite `pronostico_web.parquet`
+  (display-ready: banda + sin exterior + DANE) + geojson/json → **subir a R2 tras regenerar**.
+- Cifras de cara al público trazables a `reportes/fase5_6`: 50.2% / banda [37,63] / P=51%.
+
 ## Insumos heredados (proyecto previo, `../ELECCIONES2026PrimeraV`)
 - Ingest Registraduría 2026 R1 + esquema estrella (`salida/modelo/*.parquet`).
 - Geometría DANE MGN 2024 (`salida/raw/mgn/`).
 - Clasificación ideológica editorial `BLOQUE_V1` (insumo de bloques).
+- **Patrón ParquetLayer-desde-R2** (`web/src/layers/analisis.ts` allá) — reusado en Fase 7.

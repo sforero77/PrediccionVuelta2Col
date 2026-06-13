@@ -3,57 +3,108 @@
 Visor de presentación con **ArcGIS Maps SDK for JavaScript 5.0** (vanilla TS + Vite) del
 pronóstico territorial de la segunda vuelta presidencial 2026, para **GeoAI LATAM**.
 
+**Todos los datos se sirven desde Cloudflare R2** (object storage). El deploy (Vercel) solo lleva
+HTML/JS/CSS + los workers del SDK — **cero datos del proyecto en el host**.
+
 ## Correr
 
 ```bash
 cd web
-npm install
-npm run dev      # http://localhost:5173
+npm install            # postinstall no copia assets; lo hace predev/prebuild
+npm run dev            # http://localhost:5174  (predev copia los assets del SDK a public/assets)
 ```
 
-Build de producción: `npm run build` → `dist/`.
+Build de producción: `npm run build` → `dist/` (prebuild copia los assets del SDK).
+
+## Deploy (Vercel)
+
+`vercel.json` fija framework=Vite, build=`npm run build`, output=`dist`. Al importar el repo en
+Vercel: **Root Directory = `web`** (el app vive en el subdirectorio). El resto es automático —
+`npm install` deja `@arcgis/core`, el `prebuild` copia los assets a `public/assets`, y Vite emite
+`dist/` con `index.html` + `historia.html` + `assets/`. Los datos se sirven desde R2 (CORS abierto),
+así que **el deploy no necesita ningún archivo de datos**.
+
+Tras el primer deploy (cuando sepas la URL `*.vercel.app` o el dominio):
+1. Reemplazar `geoai-latam.github.io/PrediccionVuelta2Col` por el dominio real en los meta
+   `og:*`/`twitter:*` de `index.html` y `historia.html`.
+2. Rasterizar `public/og.svg` → `public/og.png` (1200×630) para el preview al compartir
+   (abrir el SVG en el navegador y capturar, o un conversor online).
 
 ## Qué muestra
-Un mapa de Colombia (municipios) con 3 capas conmutables y el veredicto honesto en el panel:
+
+Mapa de Colombia con **4 vistas conmutables** + veredicto honesto en el panel:
+
 1. **¿Quién gana?** — cuota predicha de De la Espriella (coroplético **divergente en 50%**).
-2. **Geografía política** — clusters data-driven por perfil de 1ª vuelta (bastiones Cepeda/Espriella).
-3. **Abstención** — legitimidad (salida descriptiva separada).
+2. **Geografía política** — clusters data-driven por perfil de 1ª vuelta.
+3. **Abstención** — participación/legitimidad (salida descriptiva separada).
+4. **Puestos de votación** — 13.485 puntos estilo *firefly* (densidad = ciudades encendidas).
 
-Popups por municipio (1ª vuelta, pronóstico 2ª, cluster, abstención) y leyenda dinámica.
+Popups por municipio (1ª vuelta + pronóstico 2ª con banda + cluster + abstención), leyenda dinámica
+con nombres humanos, contornos departamentales, búsqueda por municipio. Más una **historia**
+scrollytelling (`historia.html`).
 
-## Datos
-`public/data/pronostico_2026.geojson` (**1.121 municipios** colombianos) — generado desde
-`salida/despliegue/pronostico_2026.parquet` (geometría DANE completa, sin simplificar).
-Regenerar: `python -m src.despliegue.web_data` (excluye exterior/`CONSULADOS` y placeholders).
+## Arquitectura de datos (todo desde R2)
 
-**Fuente de los parquets:** `web_data.py` baja los 4 parquets desde **Cloudflare R2**
-(`…r2.dev/predicciones/…`, con User-Agent de navegador) y cae a la copia **local** si R2 falla —
-así el visor se regenera sin el árbol de datos local. La caché va a `data/_remoto/` (gitignored).
-Las **matrices** (`matrices.json`) siguen leyéndose de los CSV locales `data/interim/geografico/`
-(no están en R2); para un regen 100% portable habría que subir esos CSV también.
+| Capa / dato | Cómo se carga |
+|---|---|
+| **Municipios** | **`ParquetLayer`** (SDK 5.0 beta) lee `pronostico_web.parquet` desde R2 → render con `FeatureLayer` cliente |
+| Puestos | `GeoJSONLayer` ← `puestos_2026.geojson` (R2) |
+| Departamentos | `GeoJSONLayer` ← `departamentos_2026.geojson` (R2) |
+| Matrices (historia) | `fetch` ← `matrices.json` (R2) |
+| Cifras nacionales | `fetch` ← `resumen.json` (R2) |
+
+URLs centralizadas en `src/config.ts` (`DATA`). Base R2: `…r2.dev/predicciones/`.
+
+**Por qué ParquetLayer + R2 (y por qué los assets same-origin):** el lector WASM de ParquetLayer
+(beta) pide un byte-range con `end == filesize` (off-by-one). El dev server de Vite lo clampea mal y
+el lector aborta; **R2 lo tolera** (devuelve 206 con los bytes disponibles — validado por HTTP, igual
+que CORS abierto y preflight 204). Además el worker WASM, si se carga cross-origin desde
+js.arcgis.com, aborta el fetch por rangos → por eso `esriConfig.assetsPath = "/assets"` y
+`scripts/copy-assets.mjs` copia `node_modules/@arcgis/core/assets` → `public/assets` (~43 MB,
+gitignored) en `predev`/`prebuild`. **Confirmado en navegador:** carga 1.121 features.
+
+> **Escotilla:** si el beta fallara, `src/config.ts → USAR_PARQUET = false` cae a `GeoJSONLayer`
+> desde R2 (subir `pronostico_2026.geojson` junto al parquet). Mismo resultado, sin beta.
+
+## Regenerar los datos
+
+```bash
+python -m src.despliegue.web_data
+```
+
+Lee los parquets **desde R2** (sin fallback local; `data/_remoto/` es la caché, gitignored) y escribe
+en `web/public/data/`: `pronostico_web.parquet` (municipios display-ready, con banda), los geojson de
+puestos/departamentos, y `matrices.json`/`resumen.json`. **Tras regenerar, subir esos archivos a R2**
+(`/predicciones/`) — el visor los consume desde ahí, no desde `public/data/`.
+
+Insumos del pipeline (en R2 `/predicciones/`): `pronostico_2026.parquet`, `puestos_2026.parquet`,
+`montecarlo_muni_2026.parquet`, `pronostico_2026_cv.parquet`. Las **matrices** se leen aún de CSV
+locales (`data/interim/geografico/`); subirlos a R2 para un regen 100% portable.
 
 ## Trazabilidad de cifras (single source of truth)
+
 Todas las cifras de cara al público salen del reporte de pronóstico desplegado
 (`../reportes/fase5_6_pronostico.md`):
 
-- **Motor desplegado:** `pred_esp_r2` es la salida del motor **parsimonioso** (el backtest da
-  empate en MAE 0.063 vs 0.066 → desempate a favor del simple). NO es inferencia ecológica: el
-  pronóstico 2026 es matriz de transferencia histórica × 1ª vuelta observada.
+- **Motor desplegado:** `pred_esp_r2` es la salida del motor **parsimonioso** (backtest: empate en
+  MAE 0.063 vs 0.066 → desempate a favor del simple). NO es inferencia ecológica: el pronóstico 2026
+  es matriz de transferencia histórica × 1ª vuelta observada.
 - **Número nacional:** mediana **50.2%** (transporte calibrado por CV, corregido −1.8pp por sesgo
-  out-of-sample), banda 95% **[37%, 63%]**, **P(victoria) 51%/49%**. El promedio simple de
-  municipios (~56%) NO se usa como cifra nacional (sobrerrepresenta lo rural pro-Espriella).
-- **Exterior excluido:** los 64 consulados (`dep="CONSULADOS"`, cod `88xxx`) y placeholders sin
-  código se filtran del choropleth y de los agregados (no son municipios colombianos).
-- **1ª vuelta (copy de la historia):** 43.7 / 40.9 / 6.9 / 4.3 son los oficiales nacionales
-  (Registraduría); difieren ~0.8pp del agregado del GeoJSON por la base de ponderación. Ambas
-  correctas; el copy usa el oficial nacional.
+  out-of-sample), banda 95% **[37%, 63%]**, **P(victoria) 51%/49%**. El promedio simple de municipios
+  (~56%) NO se usa como cifra nacional. Vive en `resumen.json`, leído por el front con fallback.
+- **Banda por municipio** (`pred_lo`/`pred_hi`): incertidumbre de **transferencia** del Monte Carlo
+  (composición), más estrecha que la banda nacional por diseño (no incluye el error OOS).
+- **Exterior excluido:** consulados (`dep="CONSULADOS"`, cod `88xxx`) y placeholders se filtran →
+  1.121 municipios colombianos.
 
 ## Notas técnicas (SDK 5.0)
-- **Basemap oscuro keyless:** `dark-gray-vector` (ID legacy, se sirve sin API key). Con
-  `VITE_ARCGIS_API_KEY` se puede usar `arcgis/dark-gray`.
-- **GeoJSONLayer** (no ParquetLayer) → carga local desde el dev server sin object storage.
-- Map Components (`arcgis-map`, `arcgis-legend`) + Core API para capas/renderers.
+
+- **Basemap oscuro keyless:** `dark-gray-vector` (ID legacy, sin API key). Con `VITE_ARCGIS_API_KEY`
+  se puede usar `arcgis/dark-gray`.
+- **ParquetLayer (beta) → FeatureLayer** para municipios; assets del SDK servidos same-origin.
+- Map Components (`arcgis-map`, `arcgis-legend`, `arcgis-search`) + Core API para capas/renderers.
+- Geometría **DANE completa** (sin simplificar); puntos en estilo *firefly* vía efecto `bloom`.
 - Tema editorial oscuro; el color vive en los mapas, no en la UI.
 
-> El número nacional es un **punto con banda [37%, 67%]** — el mapa muestra el patrón, no una certeza.
-> Ver `../docs/limites_publicos.md`.
+> El número nacional es un **punto (50.2%) con banda [37%, 63%]** — el mapa muestra el patrón, no una
+> certeza. Ver `../docs/limites_publicos.md` y `../reportes/fase7_visualizacion.md`.

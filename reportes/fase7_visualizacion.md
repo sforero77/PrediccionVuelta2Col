@@ -192,3 +192,36 @@ beige de empate, blanco neutro en puestos, etiquetas de ciudades.
 
 **⚠️ Requiere regenerar:** `python -m src.despliegue.web_data` (crea `departamentos_2026.geojson`;
 sin él la capa de límites 404ea) + `npm run build`.
+
+---
+
+## Adenda · Arquitectura de datos: todo desde Cloudflare R2 (ParquetLayer)
+
+El visor **no sirve datos desde Vercel**: todo se carga desde object storage (Cloudflare R2). El
+deploy solo lleva HTML/JS/CSS + los workers del SDK.
+
+| Capa / dato | Carga |
+|---|---|
+| **Municipios** | **`ParquetLayer`** (SDK 5.0 beta) lee `pronostico_web.parquet` de R2 → render con `FeatureLayer` cliente |
+| Puestos · Departamentos | `GeoJSONLayer` desde R2 |
+| `matrices.json` · `resumen.json` | `fetch` desde R2 |
+
+**ParquetLayer beta revivido con R2 (validado).** El README del proyecto previo
+(`../ELECCIONES2026PrimeraV`) daba el beta por roto (su worker WASM pide un byte-range `end==filesize`
+off-by-one que el dev server de Vite clampea mal → aborta). Se **validó por HTTP** que R2 lo tolera
+(206 clampado), con CORS abierto (`*`, expone `Content-Range`) y preflight 204. **Confirmado en
+navegador:** `[municipios] GeoParquet (R2) vía ParquetLayer · 1121 features`.
+
+**Requisitos del patrón** (`config.ts`, `capa.ts`, `scripts/copy-assets.mjs`):
+- `esriConfig.assetsPath = "/assets"` + copia de `@arcgis/core/assets` a `public/assets` (~43 MB,
+  gitignored) en `predev`/`prebuild` — el worker WASM debe ser **same-origin** o aborta el range.
+- `pronostico_web.parquet` = GeoParquet **display-ready** (banda `pred_lo/pred_hi` + sin exterior +
+  geometría DANE), emitido por `web_data.py`.
+- `web_data.py` también **lee sus insumos desde R2** (sin fallback local; caché en `data/_remoto/`).
+- Escotilla `USAR_PARQUET=false` → `GeoJSONLayer` desde R2 (sin beta), por si el SDK regresa.
+
+**Subir a R2** tras regenerar (`/predicciones/`): `pronostico_web.parquet`, `departamentos_2026.geojson`,
+`puestos_2026.geojson`, `matrices.json`, `resumen.json`. CORS del bucket ya abierto.
+
+**Open Graph:** meta `og:*`/`twitter:card` en ambas páginas + imagen `og.svg` (rasterizar a `og.png`
+1200×630 y confirmar el dominio de deploy en los meta).

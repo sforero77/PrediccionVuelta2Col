@@ -1,89 +1,266 @@
-# Pronóstico del balotaje presidencial — Colombia 2026
+<div align="center">
 
-Pronóstico **territorial, reproducible y con incertidumbre explícita** de la segunda
-vuelta presidencial (21-jun-2026, **De la Espriella vs. Cepeda**) a partir de los
-resultados municipales de primera vuelta (31-may-2026) y matrices de transferencia de
-votos estimadas en balotajes históricos (2018, 2022) mediante **inferencia ecológica**.
+# 🗳️ Balotaje 2026 · Pronóstico territorial
 
-La salida es una **distribución** (no un punto): P(victoria), cuota y margen con bandas,
-por municipio → departamento → nación. Proyecto abierto para **GeoAI LATAM**, español-first.
+### Segunda vuelta presidencial de Colombia — **De la Espriella vs. Cepeda** · 21 de junio de 2026
 
-> **Principio rector:** replicar el protocolo del estado del arte (inferencia ecológica,
-> escuela de Valencia), proponer lo mínimo. Cada decisión metodológica anclada a
-> bibliografía. **Nada asumido:** todo dato trazable a su fuente.
+**Un pronóstico municipal, reproducible y con la incertidumbre a la vista.**
+De los resultados de 1ª vuelta + matrices de transferencia de votos aprendidas en balotajes históricos,
+a una distribución por municipio → departamento → nación.
 
-## Estado actual — PROYECTO COMPLETO (Fases 1–6)
+[🌐 **Visor en vivo**](https://prediccion-vuelta2-col.vercel.app/) · [📖 **Cómo se hizo**](https://prediccion-vuelta2-col.vercel.app/historia.html) · _Proyecto de **GeoAI LATAM** · español-first_
 
-**Pronóstico:** De la Espriella **50.2%** (mediana del transporte calibrado por CV, corregido por
-sesgo OOS; favorito por margen mínimo, **P(victoria) ≈50/50** — 51 vs 49, un volado con n=4), pero
-con solo 4 balotajes análogos es un **EMPATE TÉCNICO** — banda 95% ≈ [29%, 72%] (t-Student gl=3,
-`docs/decisiones/ADR-003`), no se puede llamar.
-La inferencia ecológica **no supera** al baseline parsimonioso (resultado válido). Geografía real
-(clusters Pacífico=Cepeda / interior=Espriella) pero no mejora significativamente.
+</div>
 
-**Entregable:** `salida/despliegue/pronostico_2026.parquet` (GeoParquet→ArcGIS) + `docs/limites_publicos.md`.
-Todas las compuertas 1–5 pasadas (`reportes/validacion_compuertas.md`); auditoría de sesgos en
-`reportes/conciencia_metodologica.md`.
+---
 
-### Orden de ejecución (desde el crudo)
-```
-python -m src.ingest.estelec_dbf          # 2006 (DBF)
-python -m src.ingest.convotoest_access    # 2010 (Access)
-python -m src.ingest.estadisticas_sqlite ...  # 2014 (SQLite)
-python -m src.model.unificar_historico    # 2018/2022 (MMV) + unifica todo
-python -m src.ingest.puestos_2026         # censo+coords 2026
-python -m src.prep.run_fase3              # crosswalk, Others, márgenes, finalistas
-python -m src.calibracion.calibrar        # EI nslphom (4 balotajes)
-python -m src.geografico.calibrar_clusters # clusters geográficos data-driven
-python -m src.transporte.transporte_relativo  # transporte + CV + pronóstico
-python -m src.despliegue.geoparquet       # GeoParquet final para ArcGIS
-```
+## 🎯 El resultado, en una línea
 
-## Arquitectura metodológica (resumen)
+> ### ⚖️ EMPATE TÉCNICO
+> **De la Espriella 50.2%** · banda 95% **[29% – 72%]** · **P(victoria) ≈ 50/50** (51 vs 49)
+>
+> Es el favorito *nominal* por un margen mínimo, pero con **solo 4 balotajes análogos** en la historia
+> la incertidumbre es irreducible: **no se puede llamar con confianza.** Hoy es, esencialmente, un volado.
 
-- **Capa 1 · Calibración:** estimar matrices R1→R2 en balotajes pasados (2018, 2022)
-  donde **ambas rondas se observan**. Aquí —y solo aquí— corre la inferencia ecológica
-  (`nslphom`, triangulada con `ecolRxC` y `ei.MD.bayes`).
-- **Capa 2 · Transporte:** llevar la matriz histórica a 2026 vía `lp_apriori`
-  (endosos como proporciones a priori ponderadas). El pronóstico 2026 es
-  **matriz asumida × R1 observado**, NO inferencia ecológica.
-- **Dos motores, el backtest decide:** parsimonioso (cuotas R1→R2) vs. EI-transporte.
-  El empate favorece al parsimonioso.
+| Métrica | Valor | Nota |
+|---|---|---|
+| **Cuota De la Espriella** | **50.2 %** | mediana del transporte calibrado por CV |
+| **Banda 95 %** | **[29 % – 72 %]** | t-Student (gl = 3) — ancha *a propósito* (n = 4) |
+| **P(victoria)** | **≈ 50 / 50** | 51 vs 49; el dígito de unidades es ruido, no señal |
+| **Territorio** | lidera en **723 / 1 121** municipios | pero *ganar municipios ≠ ganar votos* (el voto se concentra en ciudades) |
 
-Detalle completo: `docs/fase1_comprension_del_negocio.md`,
-`docs/anexo_A_fundamento_metodologico.md`, `docs/anexo_B_suite_validacion.md`.
+> 🔒 **Disclaimer:** pronóstico estadístico **independiente** de GeoAI LATAM. **NO** es un resultado
+> oficial de la Registraduría. Es un modelo estructural, no una encuesta ni un conteo.
 
-## Estructura del repo
+---
 
-```
-config/        elecciones.yaml  — parametrización año/ronda/nivel + fuentes
-docs/          comprensión del negocio + anexos + decisiones (ADR)
-src/
-  ingest/      descarga y crudo (Registraduría 2026 + histórica)
-  model/        esquema estrella extendido (dim eleccion: año/ronda/nivel)
-  calibracion/  inferencia ecológica sobre 2018/2022 (Fase 4)
-  transporte/   matriz histórica -> 2026 vía lp_apriori (Fase 4)
-  simulacion/   Monte Carlo -> P(victoria) (Fase 6)
-  display/      capa H3 + mapas GeoParquet -> ArcGIS (Fase 6)
-data/          raw / interim / processed  (no versionado; regenerable)
-reportes/      un .md por fase con su checklist de compuerta
-tests/         validaciones (suite del Anexo B)
+## 🧮 Cómo se llega al número
+
+El pronóstico **no es inferencia ecológica directa**: es una **matriz de transferencia histórica**
+(aprendida con EI donde *sí* se observan ambas rondas) **aplicada** al voto de 1ª vuelta de 2026.
+
+```mermaid
+flowchart TD
+    H["📚 Balotajes históricos<br/>2018 · 2022<br/>(ambas rondas observadas)"] -->|"Inferencia ecológica<br/>(nslphom en R)"| M["🔢 Matriz de transferencia<br/>R1 ➜ R2"]
+    A["🗳️ 1ª vuelta 2026<br/>votos por municipio"] --> B
+    M -->|"promedio ponderado<br/>de 4 balotajes análogos"| B["⚙️ Transporte<br/>matriz × R1, municipio a municipio"]
+    B --> C["📊 Agregado nacional<br/>52.0 %"]
+    C -->|"− 1.8 pp sesgo OOS<br/>(validación cruzada, leave-one-out)"| D["🎯 Punto corregido<br/>50.2 %"]
+    D -->|"Monte Carlo<br/>t-Student gl = 3 · n = 4"| E["📈 Banda 95 %<br/>[29 % – 72 %]"]
+    E --> F["⚖️ EMPATE TÉCNICO<br/>P ≈ 50 / 50"]
+
+    classDef der fill:#c0392b,stroke:#8e2820,color:#fff;
+    classDef izq fill:#2166ac,stroke:#163f6e,color:#fff;
+    classDef key fill:#15140f,stroke:#8a857a,color:#f3efe7;
+    class D,F key;
 ```
 
-## Entorno
+### La matriz de transferencia (a dónde va cada bloque)
 
-```powershell
-conda env create -f environment.yml   # crea env 'vuelta2col'
-conda activate vuelta2col
-# Núcleo de inferencia ecológica en R (lphom/ecolRxC/eiPack); puente rpy2 vs PyEI: Fase 4.
+Promedio ponderado de los 4 balotajes análogos — **es exactamente la matriz que el visor muestra y la que produce el número**:
+
+| Bloque de 1ª vuelta | → De la Espriella | → Cepeda |
+|---|:---:|:---:|
+| Finalista derecha (su propio voto) | **97 %** | 3 % |
+| Finalista izquierda (voto de Cepeda) | 3 % | **97 %** |
+| **Paloma Valencia** (derecha eliminada) | **83 %** | 17 % |
+| **Fajardo** (centro) | 31 % | **69 %** |
+| Otros | 3 % | 97 % |
+
+**La cadena de un vistazo:** `43.7%` (1ª vuelta) **+ reparto de eliminados** → `52.0%` (transporte) **− 1.8 pp** (sesgo histórico) → **`50.2%`** → banda t(3) → **`[29 – 72]`**.
+
+---
+
+## 📈 Por qué la banda es tan ancha (y eso es lo honesto)
+
+```mermaid
+flowchart LR
+    N["Solo 4 balotajes<br/>análogos en la historia"] --> S["σ estimada sobre n = 4<br/>(muy incierta)"]
+    S -->|"t-Student, NO Normal<br/>(colas anchas)"| W["Banda 95 %<br/>[29 – 72]"]
+    W --> V["La banda cruza el 50 %<br/>ampliamente: no se puede llamar"]
+    classDef k fill:#15140f,stroke:#8a857a,color:#f3efe7;
+    class V k;
 ```
 
-> Entorno de trabajo actual mientras se crea el dedicado: conda **`geocopilot`**
-> (`...\miniconda3\envs\geocopilot\python.exe`), que ya tiene pyarrow+geopandas+pysal.
+- La desviación se estima sobre **n = 4** → usar **t-Student (gl = 3)** en vez de Normal es *lo honesto*
+  (la Normal subestima las colas). Decisión registrada en [`docs/decisiones/ADR-003`](docs/decisiones/ADR-003-banda-t-student.md).
+- **P = 51 % es ruido:** el punto está a 0.2 pp de la mitad (`z = 0.03`); el dígito de unidades no es informativo.
+  Por eso se publica como **«≈ 50 / 50, un volado con n = 4»**.
+- Las **bandas por municipio** (popups) salen de un **Monte Carlo de composición** anclado al mismo motor del punto.
 
-## Reglas del proyecto
+---
 
-1. **Sin pasar la compuerta de una fase, no se avanza** (CRISP-DM iterativo).
-2. Scripts idempotentes y parametrizados (`año`, `ronda`, `nivel`); semilla fija; sin rutas hardcodeadas.
-3. Ante cualquier discrepancia de datos: **detenerse y reportar**, no imputar en silencio.
-4. Cada fase produce su reporte `.md` con el checklist de compuerta marcado.
+## 🏗️ Arquitectura del sistema
+
+Dos mundos: un **pipeline analítico en Python** que produce artefactos, y un **visor web** que los lee
+directo desde almacenamiento de objetos. Cero datos pesados en el servidor del sitio.
+
+```mermaid
+flowchart LR
+    subgraph SRC["📥 Fuentes · Registraduría 2006-2026"]
+        RAW["DBF · Access · SQLite<br/>MMV · CSV · SPA"]
+    end
+    subgraph PY["🐍 Pipeline (Python)"]
+        direction TB
+        I["ingest → prep<br/>(crosswalk, márgenes)"] --> CAL["calibración EI<br/>(nslphom · 2018/2022)"]
+        CAL --> TR["transporte + CV<br/>+ Monte Carlo"]
+        TR --> GP["geoparquet + web_data<br/>(artefactos display-ready)"]
+    end
+    subgraph R2["☁️ Cloudflare R2"]
+        OBJ["pronostico_web.parquet<br/>matrices.json · resumen.json<br/>departamentos · puestos (geojson)"]
+    end
+    subgraph WEB["🌐 Visor · Vercel"]
+        SDK["ArcGIS Maps SDK JS 5.0<br/>ParquetLayer ➜ FeatureLayer<br/>1 121 municipios · 13 485 puestos"]
+    end
+
+    RAW --> I
+    GP -->|"subir a R2"| OBJ
+    OBJ -->|"HTTP range requests + CORS"| SDK
+    CODE["💻 web/ · HTML · TS · CSS"] -->|"git push ➜ build Vite"| SDK
+
+    classDef r fill:#15140f,stroke:#8a857a,color:#f3efe7;
+    class OBJ,SDK r;
+```
+
+**Regla de oro del despliegue:**
+
+| Cambias… | Se publica con… |
+|---|---|
+| **Código del front** (HTML/TS/CSS) | `git push` → Vercel reconstruye |
+| **Datos / cifras** (parquet, json) | re-correr el pipeline + **subir a R2** (ver [`REGENERAR_Y_SUBIR_R2.md`](REGENERAR_Y_SUBIR_R2.md)) |
+
+---
+
+## 🗺️ El visor — cuatro lecturas del mismo territorio
+
+| Vista | Qué muestra | Detalle técnico |
+|---|---|---|
+| **¿Quién gana?** | Coroplético divergente centrado en 50 % | motor **parsimonioso**, banda por municipio en el popup |
+| **Geografía política** | Clusters de perfil de 1ª vuelta (data-driven) | capa **descriptiva**; ya no produce el pronóstico |
+| **Abstención** | % de abstención por municipio | salida de legitimidad, separada del pronóstico |
+| **Puestos de votación** | 13 485 puntos estilo *firefly* | tamaño = censo; bloom aligerado en móvil |
+
+- **Un solo motor de punta a punta:** mapa = veredicto = matriz mostrada = bandas (**parsimonioso / transporte calibrado por CV**). Los clusters quedan solo como capa "Geografía política".
+- **Narrativa:** `/historia.html` es un *scrollytelling* de 8 pasos que explica el proceso —del dato crudo al número— con la matriz y la cadena de cálculo a la vista.
+
+---
+
+## 🔍 Las 12 dimensiones — qué tener en cuenta
+
+El visor pasó por una **auditoría integral multi-agente adversarial** en 12 dimensiones
+(detalle completo en [`reportes/auditoria_integral_fase7.md`](reportes/auditoria_integral_fase7.md)).
+**0 hallazgos críticos · 0 `mayor` abiertos.** Esto es lo que hay que cuidar en cada una:
+
+```mermaid
+mindmap
+  root((🔍 Auditoría · 12 dimensiones))
+    Contenido
+      Temática y honestidad editorial
+      Estadística e inferencia
+      Metodológica y reproducibilidad
+    Experiencia
+      UX y usabilidad
+      Cartografía y color
+      Accesibilidad WCAG 2.1 AA
+    Sistema
+      Rendimiento
+      Datos e integridad R2
+      Arquitectura y código
+    Entrega
+      Seguridad y deploy
+      Responsive y móvil
+      SEO y social
+```
+
+| # | Dimensión | Qué tener en cuenta |
+|---|---|---|
+| 1 | **Temática / editorial** | El copy nunca debe sobre-vender certeza; "código abierto" exige repo público; toda cifra trazable a su fuente. |
+| 2 | **Estadística** | El 50.2 % debe ser reproducible desde **un único** vector de errores OOS; P sin resolución de 1 pp; banda **t(3)**, no Normal. |
+| 3 | **Metodológica** | **Un solo motor** (parsimonioso) para mapa + veredicto + bandas; clusters solo descriptivos; ADRs cerrados. |
+| 4 | **UX / usabilidad** | Popup, buscador (homónimos + tildes), estados de carga/error, jerarquía clara; el explorador debe ser autosuficiente. |
+| 5 | **Cartografía / color** | Escala divergente centrada en 50 %, luminancia equilibrada rojo/azul, empate beige, paleta segura para daltonismo. |
+| 6 | **Accesibilidad** | Contraste AA, `:focus-visible`, roles ARIA, `aria-live`, skip-links, `inert`, navegación por teclado. |
+| 7 | **Rendimiento** | Cache `immutable` de assets, compresión en R2, *lazy* de capas pesadas, bloom de puestos liviano en móvil. |
+| 8 | **Datos / integridad** | DANE oficial completo, sin nulos, bandas válidas (`lo ≤ punto ≤ hi`), R2 auto-consistente. |
+| 9 | **Arquitectura / código** | Manejo de error visible, tipado del SDK, DRY, sin código muerto, constantes nombradas. |
+| 10 | **Seguridad / deploy** | Headers (`nosniff`, `X-Frame-Options`, `Referrer-Policy`), nada de secretos, R2 con CORS correcto. |
+| 11 | **Responsive / móvil** | Gaveta inferior con scroll real (scroll ≠ elemento animado), controles que no tapen, touch limpio. |
+| 12 | **SEO / social** | `og:image` rasterizado (PNG), `og:description` fiel al método, metadatos completos. |
+
+> 🤖 La auditoría se corrió con **orquestación multi-agente** (decenas de agentes en paralelo, cada
+> hallazgo verificado adversarialmente) — el método está documentado en el propio reporte de Fase 7.
+
+---
+
+## 📂 Estructura del repositorio
+
+```text
+📁 src/                 Pipeline analítico (Python)
+   ├─ ingest/           Descarga y crudo (Registraduría 2006–2026)
+   ├─ prep/             Crosswalk territorial, márgenes, finalistas
+   ├─ calibracion/      Inferencia ecológica (nslphom) sobre 2018/2022
+   ├─ transporte/       Matriz histórica → 2026 · CV · Monte Carlo · t(3)
+   ├─ geografico/       Clusters data-driven (capa descriptiva)
+   └─ despliegue/       geoparquet.py + web_data.py → artefactos para R2
+📁 web/                 Visor (ArcGIS Maps SDK JS 5.0 + Vite)
+   ├─ index.html        Mapa interactivo (4 vistas + gaveta móvil)
+   ├─ historia.html     Scrollytelling del método (8 pasos)
+   └─ src/              config · capa · main · historia · popup · paleta (TS)
+📁 docs/                Fundamento + anexos + decisiones (ADR-001/002/003)
+📁 reportes/            Un .md por fase + auditorías (integral_fase7, metodológica…)
+📁 audit/               Plantillas de auditoría por dimensión
+📄 REGENERAR_Y_SUBIR_R2.md   Cómo regenerar datos y subirlos a R2
+📄 AGENT.md             Guía operativa del proyecto
+```
+
+---
+
+## 🧭 Decisiones de arquitectura (ADR)
+
+| ADR | Decisión |
+|---|---|
+| [001](docs/decisiones/ADR-001-unidad-de-estimacion.md) | **Unidad de estimación** = municipio |
+| [002](docs/decisiones/ADR-002-motor-ei-python-vs-r.md) | **Motor EI** = `nslphom` en R vía puente Python→Rscript |
+| [003](docs/decisiones/ADR-003-banda-t-student.md) | **Banda** = t-Student(gl = 3), no Normal — *lo honesto* para n = 4 |
+
+---
+
+## ⚙️ Cómo correr el pipeline
+
+```bash
+# 1) Entorno (Python 3.13 + numpy/pandas/geopandas/pyarrow/scipy; EI en R: nslphom)
+conda env create -f environment.yml   # o: pip install -r requirements.txt
+
+# 2) Pipeline analítico (desde el crudo)
+python -m src.transporte.transporte_relativo   # transporte + CV + banda t(3)
+python -m src.transporte.montecarlo            # bandas por municipio (Monte Carlo)
+python -m src.despliegue.geoparquet            # GeoParquet (motor parsimonioso, DANE)
+python -m src.despliegue.web_data --local      # artefactos web-ready desde locales
+
+# 3) Visor
+cd web && npm install && npm run dev   # local · npm run build para producción
+```
+
+> Regenerar cifras ⇒ **re-subir los parquet/json a R2** para que el sitio en vivo cambie
+> (ver [`REGENERAR_Y_SUBIR_R2.md`](REGENERAR_Y_SUBIR_R2.md)). El front entra solo con `git push`.
+
+---
+
+## 🧠 Límites y honestidad
+
+- **El modelo da el suelo estructural, no la coyuntura** (sin encuestas).
+- **Lo simple es difícil de batir:** la inferencia ecológica **no supera** al baseline parsimonioso
+  en el backtest (MAE 0.063 vs 0.066, empate) — *un resultado válido, no un fracaso.*
+- **Riesgo `outsider`:** la transferencia histórica de la derecha puede no replicarse con un candidato
+  atípico; 2014 (remontada de Santos) lo fallan **ambos** motores.
+- **Trazabilidad:** las 6 elecciones (10 rondas R1+R2) están reconciliadas 10/10 contra el resultado
+  oficial; diferencia cero.
+
+---
+
+<div align="center">
+
+**Pronóstico estadístico independiente · GeoAI LATAM**
+_No es un resultado oficial de la Registraduría Nacional._
+
+</div>

@@ -33,6 +33,13 @@
     .skip:focus{top:8px}   /* A10 · saltar al relato */
     #mapwrap{position:fixed;inset:0;z-index:0} arcgis-map{height:100%;width:100%}
     #scrim{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 80% at 72% 35%,transparent 28%,rgba(13,12,11,.6) 100%)}
+    /* fondo OSCURO sólido para el primer (hero) y el último tramo (veredicto): texto legible, sin el
+       mapa de fondo. Lo enciende el IntersectionObserver de historia.ts según el tramo visible. */
+    #darkbg{position:fixed;inset:0;z-index:1;background:var(--bg);opacity:0;transition:opacity .55s ease;pointer-events:none}
+    /* CTA de cierre al visor principal */
+    .cta-visor{display:inline-block;margin-top:20px;font-family:var(--fb);font-size:15px;font-weight:700;
+      color:var(--bg);background:var(--ink);border-radius:11px;padding:13px 22px;text-decoration:none;transition:transform .15s,opacity .15s}
+    .cta-visor:hover{opacity:.92;transform:translateY(-1px)}
     #progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--izq),var(--neutral),var(--der));z-index:6;width:0}
     #story{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:0 22px}
     .hero{min-height:92vh;display:flex;flex-direction:column;justify-content:center;padding:8vh 0}
@@ -94,6 +101,7 @@
     @media (max-width:640px){
       #story{padding:0 12px}
       .step{min-height:100vh;min-height:100svh;align-items:flex-end;padding:0 0 5svh}
+      .step.dark-zone{align-items:center;padding:6svh 0}   /* cierre: centrado sobre fondo oscuro, no en franja */
       .card{width:100%;padding:15px 15px 17px;border-radius:16px;
         background:rgba(13,12,11,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
         box-shadow:0 -12px 34px -18px rgba(0,0,0,.9)}
@@ -125,10 +133,11 @@
   <div id="progress"></div>
   <div id="mapwrap"><arcgis-map basemap="dark-gray-vector" center="-73.5,4.6" zoom="5"></arcgis-map></div>
   <div id="scrim"></div>
+  <div id="darkbg"></div>
   <nav class="toplink"><a href="index.html">Explorar el mapa →</a></nav>
 
   <div id="story" tabindex="-1">
-    <section class="hero">
+    <section class="hero dark-zone">
       <div class="kick">GeoAI LATAM · Pronóstico territorial</div>
       <h1>Cómo se<br>pronostica<br>un balotaje</h1>
       <p>El 21 de junio Colombia elige entre <b style="color:var(--ink)">De la Espriella</b> y
@@ -242,21 +251,21 @@
       </div>
     </section>
 
-    <section class="step" data-view="pron">
+    <section class="step dark-zone" data-view="pron">
       <div class="card"><div class="num">08 · EL VEREDICTO</div>
         <div class="verdict-num"><span style="font-size:.46em;color:var(--ink-dim);font-family:var(--fb);font-weight:600">De la Espriella</span> <span id="h-punto">50.2</span>%</div>
         <h2 style="margin-top:0">Empate técnico</h2>
         <p>Favorito por un margen <b>mínimo</b>: <b>P(victoria) ≈50/50</b> (<span id="h-pwin">51</span> vs <span id="h-pcep">49</span>).
           Con solo 4 casos parecidos es indistinguible de un volado: <b>todavía no hay un ganador claro.</b></p>
-        <p>En el <a href="index.html" style="color:var(--ink)">mapa interactivo</a>, haz clic en cualquier
-          municipio para ver su predicción y su rango.</p>
-        <p style="color:var(--ink-faint)">Rescatar datos, certificar el método, probar y descartar, declarar
-          los sesgos: el <b>proceso</b> importa tanto como el número.</p>
+        <p>Eso es lo que verás en el mapa: toca cualquier municipio y aparece su predicción con su rango.</p>
+        <p style="color:var(--ink-faint)">Rescatar los datos, probar el método contra el pasado, descartar lo
+          que no aporta, declarar lo que no sabemos: el <b>proceso</b> importa tanto como el número.</p>
+        <a class="cta-visor" href="index.html">Explorar el mapa interactivo →</a>
       </div>
     </section>
   </div>
 
-  <footer>Pronóstico estadístico independiente de <b>GeoAI LATAM</b> · no es resultado oficial de la Registraduría.<br>
+  <footer class="dark-zone">Pronóstico estadístico independiente de <b>GeoAI LATAM</b> · no es resultado oficial de la Registraduría.<br>
     código abierto · reproducible · <a href="https://github.com/sforero77/PrediccionVuelta2Col" style="color:var(--ink-dim)">repositorio</a> ·
     <a href="index.html" style="color:var(--ink-dim)">explorar el mapa interactivo →</a></footer>
   <script type="module" src="/src/historia.ts"></script>

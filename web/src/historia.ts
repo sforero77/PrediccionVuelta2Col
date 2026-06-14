@@ -101,6 +101,20 @@ function observar() {
   steps.forEach((s) => io.observe(s));
 }
 
+// --- fondo oscuro en el primer (hero) y último tramo (veredicto + footer) ---
+// El mapa es decorativo en el medio del relato; en la entrada y el cierre estorba la lectura, así que
+// encendemos un panel oscuro sólido cuando alguno de esos tramos (.dark-zone) está mayormente visible.
+const darkbg = document.getElementById("darkbg");
+const zonasOscuras = new Set<Element>();
+const obsOscuro = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (e.intersectionRatio >= 0.45) zonasOscuras.add(e.target);
+    else zonasOscuras.delete(e.target);
+  });
+  if (darkbg) darkbg.style.opacity = zonasOscuras.size ? "1" : "0";
+}, { threshold: [0, 0.45, 1] });
+document.querySelectorAll(".dark-zone").forEach((z) => obsOscuro.observe(z));
+
 // --- barra de progreso ---
 const prog = document.getElementById("progress")!;
 addEventListener("scroll", () => {

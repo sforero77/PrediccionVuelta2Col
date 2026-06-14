@@ -20,7 +20,7 @@ if os.path.isfile(os.path.join(_proj, "proj.db")):
     os.environ["PROJ_DATA"] = _proj; os.environ["PROJ_LIB"] = _proj
 from pathlib import Path
 import numpy as np, pandas as pd, geopandas as gpd
-from src.transporte.transporte_relativo import ROWS, COLS, TODOS
+from src.transporte.transporte_relativo import ROWS, COLS, TODOS, VIEJOS, matriz_rel
 
 WEB = Path("web/public/data"); GEO = Path("data/interim/geografico")
 # Fallback de semi-ancho para un municipio SIN Monte Carlo (hoy no ocurre: el merge cubre las
@@ -46,6 +46,19 @@ def matriz_media(patron):
     # reducir a filas relevantes × {FIN_R,FIN_L} renormalizado sobre los 2 finalistas
     filas = ["FIN_R", "FIN_L", "ELIM_R", "ELIM_C", "OTHERS"]
     sub = M.loc[filas, ["FIN_R", "FIN_L"]]
+    sub = sub.div(sub.sum(axis=1).replace(0, 1), axis=0)
+    return (sub * 100).round(0).astype(int).values.tolist()
+
+
+def matriz_prediccion_nacional():
+    """La matriz que el visor MUESTRA en el paso 'El método' = la MISMA que produce el pronóstico:
+    promedio ponderado (2010/2014 a 0.5) de las matrices de transferencia EI de los 4 balotajes,
+    reducida a 'a dónde va cada bloque de 1ª vuelta' entre los dos finalistas. Antes se mostraba una
+    versión de `data/interim/geografico` que difería 1-6pp de la usada (incoherencia de honestidad)."""
+    pesos = {a: 0.5 if a in VIEJOS else 1.0 for a in TODOS}; tot = sum(pesos.values())
+    Mbar = sum((pesos[a] / tot) * matriz_rel(a) for a in TODOS)
+    filas = ["FIN_R", "FIN_L", "ELIM_R", "ELIM_C", "OTHERS"]
+    sub = Mbar.loc[filas, ["FIN_R", "FIN_L"]]
     sub = sub.div(sub.sum(axis=1).replace(0, 1), axis=0)
     return (sub * 100).round(0).astype(int).values.tolist()
 
@@ -152,7 +165,8 @@ def main():
     # 2) matrices de transferencia (nacional + cluster izquierda CL0 + cluster derecha CL4)
     rows = ["Finalista DER (R1)", "Finalista IZQ (R1)", "Elim. derecha", "Centro (Fajardo)", "Otros"]
     mats = {"rows": rows, "cols": ["→ De la Espriella", "→ Cepeda"],
-            "nacional": matriz_media("nac_NACIONAL.csv"),
+            "nacional": matriz_prediccion_nacional(),   # LA matriz que produce el pronóstico (coherencia)
+            # cluster_izq/der: ilustran que la transferencia DIFIERE por región (paso 06, descriptivo)
             "cluster_izq": matriz_media("cl_CL0.csv"),
             "cluster_der": matriz_media("cl_CL4.csv")}
     json.dump(mats, open(WEB / "matrices.json", "w", encoding="utf-8"))

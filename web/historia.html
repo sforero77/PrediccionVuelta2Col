@@ -70,6 +70,14 @@
     .mrow .mr{background:var(--der);color:#fff;display:flex;align-items:center;justify-content:flex-start;padding-left:5px}
     .mrow .mi{background:var(--izq);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:5px}
     .twocol{display:flex;gap:16px;margin:12px 0} .twocol>div{flex:1} .twocol .tt{font-family:var(--fm);font-size:11px;margin-bottom:6px}
+    /* cadena "cómo se llega al resultado": sutil pero clave — el lector ve el camino 1ª vuelta → 50.2% */
+    .cadena{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:16px 0 10px}
+    .cadena .cs{display:flex;flex-direction:column;line-height:1.05}
+    .cadena .cs b{font-family:var(--fd);font-size:19px;color:var(--ink)}
+    .cadena .cs small{font-family:var(--fb);font-size:10px;color:var(--ink-faint);letter-spacing:.03em;margin-top:2px}
+    .cadena .cflecha{font-family:var(--fm);font-size:10.5px;color:var(--ink-dim)}
+    .comollega{font-size:14px;color:var(--ink-dim);line-height:1.55;border-left:2px solid var(--neutral);padding-left:13px;margin:8px 0 0}
+    .comollega b{color:var(--ink);font-weight:600}
     .band{position:relative;height:48px;margin:18px 0 6px}
     .band .rail{position:absolute;top:18px;left:0;right:0;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--izq),var(--neutral) 50%,var(--der))}
     .band .win{position:absolute;top:8px;height:30px;border-left:2px dashed var(--ink-faint)} .band .pt{position:absolute;top:6px;width:2px;height:34px;background:var(--ink)}
@@ -148,6 +156,17 @@
           rondas (2018, 2022) y luego se <b>aplica</b> a la 1ª vuelta de 2026; la incertidumbre se mide
           sobre los 4 análogos. Promediando:</p>
         <div class="mtx" id="mtx-nacional"></div>
+        <div class="cadena" role="img" aria-label="De la Espriella parte con 43.7% en 1ª vuelta, sube a 52% con el reparto de los eliminados, y baja a 50.2% tras restar el sesgo histórico del método">
+          <span class="cs"><b>43.7%</b><small>1ª vuelta</small></span>
+          <span class="cflecha">+ reparto eliminados →</span>
+          <span class="cs"><b>52.0%</b><small>transporte</small></span>
+          <span class="cflecha">− 1.8pp sesgo →</span>
+          <span class="cs"><b>50.2%</b><small>pronóstico</small></span>
+        </div>
+        <p class="comollega">La matriz dice <b>a dónde va cada bloque</b>: de Paloma (derecha eliminada),
+          ~<b>83%</b> a De la Espriella; de Fajardo (centro), ~<b>69%</b> a Cepeda. Aplicada al voto de
+          1ª vuelta de cada municipio da <b>52.0%</b>; restando el sesgo que el método mostró en los
+          backtest (−1.8pp) → <b>50.2%</b>. Con solo 4 análogos, la banda honesta es ancha: <b>[29–72]</b>.</p>
         <p>Lo validamos: reprodujo <b>endosos reales</b> (Fico→Hernández 90%, Vargas Lleras→Santos 69%)
           y lo <b>certificamos</b> contra datos de verdad conocida (NZ/Escocia): error 2–3%.</p>
       </div>

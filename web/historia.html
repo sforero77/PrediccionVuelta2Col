@@ -86,26 +86,32 @@
     nav.toplink{position:fixed;top:14px;right:16px;z-index:7;font-size:12.5px}
     nav.toplink a{color:var(--ink-dim);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:rgba(21,20,15,.7)} nav.toplink a:hover{color:var(--ink)}
     footer{position:relative;z-index:2;text-align:center;padding:8vh 22px 12vh;color:var(--ink-faint);font-size:12px}
-    /* ===== MÓVIL ===== el scrolly NO tenía ningún @media de ancho → todo usaba tamaños de desktop.
-       Clave: .step con align-items:flex-start + min-height:auto evita que las tarjetas densas se
-       centren y se desborden SOBRE el mapa; .twocol se apila; .stat envuelve; sin overflow horizontal. */
+    /* ===== MÓVIL ===== patrón de scrollytelling: cada paso = 1 pantalla y la tarjeta se ancla a la
+       FRANJA INFERIOR (align-items:flex-end) → el MAPA (que cambia por paso) se ve ARRIBA. La card es
+       translúcida + blur: legible pero deja intuir el mapa detrás. Los pasos densos ocultan contenido
+       secundario en móvil (.movil-oculto) para que la tarjeta NO tape todo (sin scroll interno, que
+       atraparía el gesto del relato). 100svh evita el salto de la barra de URL del navegador. */
     @media (max-width:640px){
-      #story{padding:0 16px}
-      .card{padding:20px 18px;border-radius:14px;background:rgba(13,12,11,.97)}
-      .card h2{font-size:23px;margin:6px 0 10px}
-      .card p{font-size:15px;line-height:1.5}
-      .hero{min-height:88vh}
+      #story{padding:0 12px}
+      .step{min-height:100vh;min-height:100svh;align-items:flex-end;padding:0 0 5svh}
+      .card{width:100%;padding:15px 15px 17px;border-radius:16px;
+        background:rgba(13,12,11,.84);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+        box-shadow:0 -12px 34px -18px rgba(0,0,0,.9)}
+      .hero{min-height:90vh;min-height:90svh;justify-content:center;padding:6svh 0}
       .hero h1{font-size:clamp(34px,11vw,52px)}
       .hero p{font-size:16px}
-      .step{min-height:auto;align-items:flex-start;padding:9vh 0}   /* fluye desde arriba, no se centra */
-      .stat{flex-wrap:wrap;gap:12px 20px} .stat .s{font-size:23px}
-      .twocol{flex-direction:column;gap:16px}                       /* apilar las 2 matrices */
-      .mrow .ml{width:auto;flex:0 0 92px}
-      .cadena{gap:5px 8px} .cadena .cs b{font-size:17px}
-      .comollega{font-size:13px;padding-left:11px}
-      .verdict-num{font-size:34px}
-      #dots{right:8px;gap:7px}
+      .card h2{font-size:22px;margin:4px 0 8px;line-height:1.1}
+      .card p{font-size:14.5px;line-height:1.48;margin:0 0 7px}
+      .num{font-size:11px}
+      .stat{flex-wrap:wrap;gap:10px 18px} .stat .s{font-size:22px}
+      .twocol{flex-direction:column;gap:13px}
+      .mtx{margin:10px 0 4px} .mrow{margin:6px 0;font-size:12px} .mrow .ml{width:auto;flex:0 0 88px}
+      .cadena{gap:5px 8px;margin:12px 0 6px} .cadena .cs b{font-size:16px}
+      .comollega{font-size:12.5px;padding-left:10px}
+      .verdict-num{font-size:32px}
+      #dots{right:7px;gap:7px}
       nav.toplink{top:10px;right:10px;font-size:12px;padding:0}
+      .movil-oculto{display:none}   /* secundario oculto en móvil para que los pasos densos quepan */
     }
     @media (prefers-reduced-motion:reduce){
       *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
@@ -184,10 +190,10 @@
           <span class="cflecha">− 1.8pp ajuste →</span>
           <span class="cs"><b>50.2%</b><small>pronóstico</small></span>
         </div>
-        <p class="comollega">La matriz dice <b>a dónde va cada bloque</b>: de Paloma (derecha eliminada),
+        <p class="comollega movil-oculto">La matriz dice <b>a dónde va cada bloque</b>: de Paloma (derecha eliminada),
           ~<b>83%</b> a De la Espriella; de Fajardo (centro), ~<b>69%</b> a Cepeda (promedio nacional).
           Con solo 4 análogos, la banda honesta es ancha: <b>[29–72]</b>.</p>
-        <p>Lo validamos: reprodujo el <b>endoso real</b> Fico→Hernández (90%, observado en 2022) y lo
+        <p class="movil-oculto">Lo validamos: reprodujo el <b>endoso real</b> Fico→Hernández (90%, observado en 2022) y lo
           <b>certificamos</b> contra elecciones de verdad conocida (Nueva Zelanda, Escocia): error 2–3%.</p>
       </div>
     </section>

@@ -143,6 +143,10 @@ function hoverPointer() {
   const view = mapEl.view;
   if (!view) return;
   view.highlightOptions = { color: "#f3efe7", haloOpacity: 0.85, fillOpacity: 0.06 } as any;
+  // En MÓVIL no hay hover: el listener pointer-move dispara con el toque y resalta el municipio ANTES
+  // del popup (se siente como "agarrar/seleccionar" el mapa, y el tap parece de dos pasos). El tap
+  // ya abre el popup por sí solo, así que en móvil no enganchamos el resaltado de hover.
+  if (esMovil()) return;
   const HOVER_THROTTLE_MS = 120;   // AR9 · no recalcular el hitTest en cada pixel
   let ultimo = 0, lv: any = null, marca: any = null;
   view.whenLayerView(capa).then((x: any) => { lv = x; }).catch(() => {});

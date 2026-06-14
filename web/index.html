@@ -30,7 +30,8 @@
       --shadow:0 16px 44px -20px rgba(0,0,0,.85);
       --fd:"Fraunces",Georgia,serif; --fb:"Schibsted Grotesk",system-ui,sans-serif; --fm:"IBM Plex Mono",monospace;
     }
-    *{box-sizing:border-box} html,body{margin:0;height:100%;width:100%;overflow:hidden;background:var(--bg);font-family:var(--fb);color:var(--ink)}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}   /* sin flash azul/gris al tocar en móvil */
+    html,body{margin:0;height:100%;width:100%;overflow:hidden;background:var(--bg);font-family:var(--fb);color:var(--ink)}
     arcgis-map{height:100%;width:100%} ::selection{background:var(--ink);color:var(--bg)}
     /* A1 · foco visible de alto contraste en TODOS los controles (WCAG 2.4.7). Nunca quitar sin reemplazo */
     :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:inherit}

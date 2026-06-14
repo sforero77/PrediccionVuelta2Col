@@ -4,7 +4,7 @@
 
 ### Segunda vuelta presidencial de Colombia — **De la Espriella vs. Cepeda** · 21 de junio de 2026
 
-**Un pronóstico municipal, reproducible y con la incertidumbre a la vista.**
+**Un pronóstico municipal y reproducible, que enseña su margen de error en vez de esconderlo.**
 De los resultados de 1ª vuelta + matrices de transferencia de votos aprendidas en balotajes históricos,
 a una distribución por municipio → departamento → nación.
 
@@ -14,7 +14,7 @@ a una distribución por municipio → departamento → nación.
 
 ---
 
-## 🎯 El resultado, en una línea
+## El resultado, en una línea
 
 > ### ⚖️ EMPATE TÉCNICO
 > **De la Espriella 50.2%** · banda 95% **[29% – 72%]** · **P(victoria) ≈ 50/50** (51 vs 49)
@@ -26,7 +26,7 @@ a una distribución por municipio → departamento → nación.
 |---|---|---|
 | **Cuota De la Espriella** | **50.2 %** | mediana del transporte calibrado por CV |
 | **Banda 95 %** | **[29 % – 72 %]** | t-Student (gl = 3) — ancha *a propósito* (n = 4) |
-| **P(victoria)** | **≈ 50 / 50** | 51 vs 49; el dígito de unidades es ruido, no señal |
+| **P(victoria)** | **≈ 50 / 50** | 51 vs 49: ese 1% cabe dentro del error, no se debe tomar en serio |
 | **Territorio** | lidera en **723 / 1 121** municipios | pero *ganar municipios ≠ ganar votos* (el voto se concentra en ciudades) |
 
 > 🔒 **Disclaimer:** pronóstico estadístico **independiente** de GeoAI LATAM. **NO** es un resultado
@@ -34,7 +34,7 @@ a una distribución por municipio → departamento → nación.
 
 ---
 
-## 🧮 Cómo se llega al número
+## Cómo se llega al número
 
 El pronóstico **no es inferencia ecológica directa**: es una **matriz de transferencia histórica**
 (aprendida con EI donde *sí* se observan ambas rondas) **aplicada** al voto de 1ª vuelta de 2026.
@@ -71,7 +71,7 @@ Promedio ponderado de los 4 balotajes análogos — **es exactamente la matriz q
 
 ---
 
-## 📈 Por qué la banda es tan ancha (y eso es lo honesto)
+## Por qué la banda es tan ancha (y no la estrechamos)
 
 ```mermaid
 flowchart LR
@@ -90,7 +90,7 @@ flowchart LR
 
 ---
 
-## 🏗️ Arquitectura del sistema
+## Arquitectura del sistema
 
 Dos mundos: un **pipeline analítico en Python** que produce artefactos, y un **visor web** que los lee
 directo desde almacenamiento de objetos. Cero datos pesados en el servidor del sitio.
@@ -131,7 +131,7 @@ flowchart LR
 
 ---
 
-## 🗺️ El visor — cuatro lecturas del mismo territorio
+## El visor: cuatro lecturas del mismo territorio
 
 | Vista | Qué muestra | Detalle técnico |
 |---|---|---|
@@ -145,7 +145,7 @@ flowchart LR
 
 ---
 
-## 🔍 Las 12 dimensiones — qué tener en cuenta
+## Las 12 dimensiones: qué tener en cuenta
 
 El visor pasó por una **auditoría integral multi-agente adversarial** en 12 dimensiones
 (detalle completo en [`reportes/auditoria_integral_fase7.md`](reportes/auditoria_integral_fase7.md)).
@@ -192,7 +192,7 @@ mindmap
 
 ---
 
-## 📂 Estructura del repositorio
+## Estructura del repositorio
 
 ```text
 📁 src/                 Pipeline analítico (Python)
@@ -215,7 +215,7 @@ mindmap
 
 ---
 
-## 🧭 Decisiones de arquitectura (ADR)
+## Decisiones de arquitectura (ADR)
 
 | ADR | Decisión |
 |---|---|
@@ -225,7 +225,7 @@ mindmap
 
 ---
 
-## ⚙️ Cómo correr el pipeline
+## Cómo correr el pipeline
 
 ```bash
 # 1) Entorno (Python 3.13 + numpy/pandas/geopandas/pyarrow/scipy; EI en R: nslphom)
@@ -246,7 +246,7 @@ cd web && npm install && npm run dev   # local · npm run build para producción
 
 ---
 
-## 🧠 Límites y honestidad
+## Límites y supuestos
 
 - **El modelo da el suelo estructural, no la coyuntura** (sin encuestas).
 - **Lo simple es difícil de batir:** la inferencia ecológica **no supera** al baseline parsimonioso

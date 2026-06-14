@@ -58,7 +58,7 @@ function grafico(a: Record<string, any>): HTMLElement {
   cont.appendChild(bandWrap);
   const degenerada = lo <= 0 || hi >= 100;
   cont.append(el("div", "font-size:10.5px;color:#9a948a;margin-top:8px",
-    "Rango = incertidumbre de la transferencia aquí (Monte Carlo 95%); la banda nacional es más amplia. La línea central es el 50%." +
+    "Este rango marca qué tan seguros estamos del resultado aquí: cuanto más ancho, menos certeza. El centro es el 50%, la raya del empate." +
     (degenerada ? " Banda al máximo: municipio pequeño, incertidumbre extrema." : "")));
   // Accesibilidad: la gráfica es decorativa para lectores de pantalla salvo este resumen.
   cont.setAttribute("role", "img");
@@ -95,16 +95,16 @@ export function popupRico() {
         // la carrera es incierta aunque el punto esté lejos (coherente con 'lectura').
         "var p=$feature.pred_esp_r2; var lo=$feature.pred_lo; var hi=$feature.pred_hi;" +
         "var cruza=(lo<50 && hi>50); var m=Abs(p-50)*2;" +
-        "When(cruza && m<8,'muy repartida', cruza,'incierta (la banda cruza el 50%)', m<25,'cómoda','holgada')" },
+        "When(cruza && m<8,'voto a voto', cruza,'muy reñido, podría voltearse', m<25,'ventaja clara','ventaja amplia')" },
       { name: "lectura", title: "lectura", expression:
         // p>=50 (no p>50) para empatar el desempate con el campo ganador_pred del dato (50.0 → Espriella).
         "var p=$feature.pred_esp_r2; var lo=$feature.pred_lo; var hi=$feature.pred_hi;" +
         "var lider=IIf(p>=50,'De la Espriella','Cepeda');" +
-        "return lider+' lidera aquí ('+Round(p,0)+'%), '+IIf(lo>50 || hi<50,'con ventaja','pero la banda cruza el 50% — muy cerca')" },
+        "return lider+' lidera aquí con '+Round(p,0)+'%, '+IIf(lo>50 || hi<50,'y el margen aguanta','pero está tan parejo que podría irse para cualquiera')" },
     ],
     content: [
       { type: "text", text:
-        "<span style='color:#cbb'>{expression/lectura}.</span> Transferencia <b>{expression/comp}</b>. " +
+        "<span style='color:#cbb'>{expression/lectura}.</span> Qué tan reñido: <b>{expression/comp}</b>. " +
         "Cluster: <b>{cluster_label}</b> · Abstención: <b>{abstencion_pct}%</b>." },
       new CustomContent({ outFields: ["*"], creator: (e: any) => grafico((e?.graphic?.attributes) || (e?.attributes) || {}) }),
     ],

@@ -19,14 +19,14 @@ const puestos = crearPuestos();
 const deptos = crearDepartamentos();   // contornos departamentales (jerarquía cartográfica A1)
 
 const VISTAS = [
-  { t: "¿Quién gana?", d: "Cuota predicha de De la Espriella (divergente en 50%)", r: rPronostico, puntos: false,
-    lee: "Rojo = De la Espriella, azul = Cepeda. El beige central es zona de empate. Haz clic en un municipio para ver su gráfica de 1ª vuelta y rango de confianza." },
-  { t: "Geografía política", d: "Clusters por perfil de 1ª vuelta (data-driven)", r: rClusters, puntos: false,
-    lee: "Regiones aprendidas de los datos: Pacífico/sur = bastión Cepeda, interior andino = bastión De la Espriella. La transferencia difiere por contexto." },
-  { t: "Abstención", d: "% de abstención por municipio (legitimidad)", r: rAbstencion, puntos: false,
-    lee: "Salida descriptiva de participación, separada del pronóstico. La abstención (~42% nacional, ponderada por censo) no compite por el triunfo — solo influye por movilización diferencial entre rondas; está fuertemente agrupada en el espacio." },
-  { t: "Puestos de votación", d: "13.485 puntos · tamaño = censo electoral", r: null, puntos: true,
-    lee: "El dato crudo recolectado: cada puesto de votación con su censo (~40M). Todo se cuenta mesa a mesa. Clic en un punto para su nombre y censo." },
+  { t: "¿Quién gana?", d: "Quién va arriba en cada municipio", r: rPronostico, puntos: false,
+    lee: "Rojo = De la Espriella, azul = Cepeda. El beige central es zona de empate. Toca un municipio para ver su voto de 1ª vuelta y su margen." },
+  { t: "Geografía política", d: "Grupos de municipios con voto parecido", r: rClusters, puntos: false,
+    lee: "Regiones que dibujaron los propios datos: Pacífico y sur, bastión de Cepeda; interior andino, de De la Espriella. El voto de los perdedores se reparte distinto según la región." },
+  { t: "Abstención", d: "Qué tanta gente no votó, municipio a municipio", r: rAbstencion, puntos: false,
+    lee: "Solo un retrato de quién no votó; no entra en el pronóstico de quién gana. A nivel nacional ronda el 42%. Pesa en el resultado solo si un bando moviliza más que el otro entre las dos vueltas, y se concentra mucho por regiones." },
+  { t: "Puestos de votación", d: "13.485 puntos · entre más grande, más votantes", r: null, puntos: true,
+    lee: "El dato más crudo: cada puesto de votación con su censo (cerca de 40 millones). Todo se cuenta mesa a mesa. Toca un punto para ver su nombre y su censo." },
 ];
 
 let vistaActiva = 0;   // el toggle de empates solo aplica en "¿Quién gana?" (vista 0)
@@ -92,10 +92,10 @@ async function resumen(r: Resumen) {
     // NO mostramos el promedio simple de municipios (≈56%): sobrerrepresenta lo rural pro-Espriella.
     // El número nacional es la mediana del pronóstico desplegado (CV, corregido por sesgo).
     el.innerHTML =
-      `De la Espriella lidera en <b style="color:var(--ink)">${esp}</b> de ${total} municipios ` +
-      `<span style="color:var(--ink-faint)">— pero ganar municipios ≠ ganar votos: el voto se concentra en las ciudades.</span><br>` +
-      `Cuota nacional <b style="color:var(--ink)">${r.punto}%</b> (mediana del pronóstico) · ` +
-      `<span style="color:var(--ink-faint)">empate técnico — banda 95% [${lo}%, ${hi}%], P(victoria) ≈50/50 (volado con n=${r.n_balotajes}).</span>`;
+      `De la Espriella lidera en <b style="color:var(--ink)">${esp}</b> de ${total} municipios. ` +
+      `<span style="color:var(--ink-faint)">Pero ganar municipios no es ganar votos: el voto se concentra en las ciudades.</span><br>` +
+      `A nivel nacional saca <b style="color:var(--ink)">${r.punto}%</b> (el valor central del pronóstico), ` +
+      `<span style="color:var(--ink-faint)">con un rango posible de [${lo}%, ${hi}%] y una probabilidad de ganar de ≈50/50: un volado con ${r.n_balotajes} casos parecidos.</span>`;
   } catch { el.textContent = "—"; }
 }
 

@@ -67,7 +67,7 @@ Promedio ponderado de los 4 balotajes análogos — **es exactamente la matriz q
 | **Fajardo** (centro) | 31 % | **69 %** |
 | Otros | 3 % | 97 % |
 
-**La cadena de un vistazo:** `43.7%` (1ª vuelta) **+ reparto de eliminados** → `52.0%` (transporte) **− 1.8 pp** (sesgo histórico) → **`50.2%`** → banda t(3) → **`[29 – 72]`**.
+**La cadena de un vistazo:** `44.5%` (1ª vuelta, sobre candidatos) **+ reparto de eliminados** → `52.0%` (transporte) **− 1.8 pp** (sesgo histórico) → **`50.2%`** → banda t(3) → **`[29 – 72]`**.
 
 ---
 

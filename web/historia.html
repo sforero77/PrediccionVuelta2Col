@@ -86,6 +86,27 @@
     nav.toplink{position:fixed;top:14px;right:16px;z-index:7;font-size:12.5px}
     nav.toplink a{color:var(--ink-dim);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:rgba(21,20,15,.7)} nav.toplink a:hover{color:var(--ink)}
     footer{position:relative;z-index:2;text-align:center;padding:8vh 22px 12vh;color:var(--ink-faint);font-size:12px}
+    /* ===== MÓVIL ===== el scrolly NO tenía ningún @media de ancho → todo usaba tamaños de desktop.
+       Clave: .step con align-items:flex-start + min-height:auto evita que las tarjetas densas se
+       centren y se desborden SOBRE el mapa; .twocol se apila; .stat envuelve; sin overflow horizontal. */
+    @media (max-width:640px){
+      #story{padding:0 16px}
+      .card{padding:20px 18px;border-radius:14px;background:rgba(13,12,11,.97)}
+      .card h2{font-size:23px;margin:6px 0 10px}
+      .card p{font-size:15px;line-height:1.5}
+      .hero{min-height:88vh}
+      .hero h1{font-size:clamp(34px,11vw,52px)}
+      .hero p{font-size:16px}
+      .step{min-height:auto;align-items:flex-start;padding:9vh 0}   /* fluye desde arriba, no se centra */
+      .stat{flex-wrap:wrap;gap:12px 20px} .stat .s{font-size:23px}
+      .twocol{flex-direction:column;gap:16px}                       /* apilar las 2 matrices */
+      .mrow .ml{width:auto;flex:0 0 92px}
+      .cadena{gap:5px 8px} .cadena .cs b{font-size:17px}
+      .comollega{font-size:13px;padding-left:11px}
+      .verdict-num{font-size:34px}
+      #dots{right:8px;gap:7px}
+      nav.toplink{top:10px;right:10px;font-size:12px;padding:0}
+    }
     @media (prefers-reduced-motion:reduce){
       *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
       .scrollcue{animation:none}
@@ -113,8 +134,8 @@
     <section class="step" data-view="r1">
       <div class="card"><div class="num">01 · LA PREGUNTA</div>
         <h2>Primera vuelta ≠ balotaje</h2>
-        <p>El 31 de mayo: <b>De la Espriella 43.7%</b>, <b>Cepeda 40.9%</b>. Pero en el balotaje los
-          votos de los eliminados (Paloma Valencia 6.9%, Fajardo 4.3%…) se redistribuyen.
+        <p>El 31 de mayo, sobre el voto a candidatos: <b>De la Espriella 44.5%</b>, <b>Cepeda 41.6%</b>.
+          Pero en el balotaje los votos de los eliminados (Paloma Valencia, Fajardo…) se redistribuyen.
           <b>¿Hacia dónde?</b> Nadie lo observa directamente — el voto es secreto.</p>
       </div>
     </section>
@@ -125,11 +146,11 @@
         <p>Empezamos por lo más granular: cada <b>puesto de votación</b>, con sus coordenadas y su censo.</p>
         <div class="stat">
           <div class="s">13.485<small>puestos de votación</small></div>
-          <div class="s">~40M<small>de censo electoral</small></div>
-          <div class="s">≈100k<small>mesas (recuento mesa a mesa)</small></div>
+          <div class="s">≈40M<small>de censo electoral</small></div>
+          <div class="s">≈100k<small>mesas escrutadas</small></div>
         </div>
-        <p>El tamaño del punto = censo del puesto. Bogotá, Medellín, Cali y la costa concentran el voto;
-          el sur y la Amazonía, dispersos. <b>Todo se cuenta mesa a mesa.</b></p>
+        <p>El tamaño del punto = censo del puesto: las ciudades grandes y la costa concentran el voto;
+          el sur y la Amazonía quedan dispersos. <b>Todo se cuenta mesa a mesa.</b></p>
       </div>
     </section>
 
@@ -143,53 +164,53 @@
           <span class="badge"><b>2014</b> SQLite</span><span class="badge"><b>2018</b> Excel MMV</span>
           <span class="badge"><b>2022</b> CSV</span><span class="badge"><b>2026</b> SPA + censo</span>
         </div>
-        <p>Las <b>10 rondas</b> (R1+R2) de esas elecciones, <b>10/10 reconciliadas</b> contra el resultado
-          oficial (suma municipal = depto = nacional, diferencia <b>cero</b>). Nada asumido, todo trazable.</p>
+        <p>Sus <b>10 rondas</b> (R1+R2) quedaron <b>10/10 reconciliadas</b> contra el resultado oficial:
+          cada suma cuadra de municipio a nación, diferencia <b>cero</b>. Nada asumido, todo trazable.</p>
       </div>
     </section>
 
     <section class="step" data-view="pron">
       <div class="card"><div class="num">04 · EL MÉTODO</div>
         <h2>La matriz de transferencia</h2>
-        <p>La <b>inferencia ecológica</b> estima, sin ver el voto individual, a dónde fue cada bloque
-          en el balotaje. La matriz se <b>calibra</b> con los 2 balotajes donde se observan ambas
-          rondas (2018, 2022) y luego se <b>aplica</b> a la 1ª vuelta de 2026; la incertidumbre se mide
-          sobre los 4 análogos. Promediando:</p>
+        <p>Una <b>matriz de transferencia</b> es una tabla de a dónde va cada bloque de votos. La
+          estimamos —sin ver el voto de nadie— por <b>inferencia ecológica</b> sobre los 2 balotajes
+          donde sí vemos las dos rondas (2018, 2022), y la <b>aplicamos</b> a la 1ª vuelta de 2026.
+          De las 6 elecciones, solo <b>4 balotajes</b> son comparables; promediándolos:</p>
         <div class="mtx" id="mtx-nacional"></div>
-        <div class="cadena" role="img" aria-label="De la Espriella parte con 43.7% en 1ª vuelta, sube a 52% con el reparto de los eliminados, y baja a 50.2% tras restar el sesgo histórico del método">
-          <span class="cs"><b>43.7%</b><small>1ª vuelta</small></span>
+        <div class="cadena" role="img" aria-label="De la Espriella parte con 44.5% en 1ª vuelta, sube a 52% con el reparto de los eliminados, y baja a 50.2% tras el ajuste del método">
+          <span class="cs"><b>44.5%</b><small>1ª vuelta</small></span>
           <span class="cflecha">+ reparto eliminados →</span>
-          <span class="cs"><b>52.0%</b><small>transporte</small></span>
-          <span class="cflecha">− 1.8pp sesgo →</span>
+          <span class="cs"><b>52.0%</b><small>con reparto</small></span>
+          <span class="cflecha">− 1.8pp ajuste →</span>
           <span class="cs"><b>50.2%</b><small>pronóstico</small></span>
         </div>
         <p class="comollega">La matriz dice <b>a dónde va cada bloque</b>: de Paloma (derecha eliminada),
-          ~<b>83%</b> a De la Espriella; de Fajardo (centro), ~<b>69%</b> a Cepeda. Aplicada al voto de
-          1ª vuelta de cada municipio da <b>52.0%</b>; restando el sesgo que el método mostró en los
-          backtest (−1.8pp) → <b>50.2%</b>. Con solo 4 análogos, la banda honesta es ancha: <b>[29–72]</b>.</p>
-        <p>Lo validamos: reprodujo <b>endosos reales</b> (Fico→Hernández 90%, Vargas Lleras→Santos 69%)
-          y lo <b>certificamos</b> contra datos de verdad conocida (NZ/Escocia): error 2–3%.</p>
+          ~<b>83%</b> a De la Espriella; de Fajardo (centro), ~<b>69%</b> a Cepeda (promedio nacional).
+          Con solo 4 análogos, la banda honesta es ancha: <b>[29–72]</b>.</p>
+        <p>Lo validamos: reprodujo el <b>endoso real</b> Fico→Hernández (90%, observado en 2022) y lo
+          <b>certificamos</b> contra elecciones de verdad conocida (Nueva Zelanda, Escocia): error 2–3%.</p>
       </div>
     </section>
 
     <section class="step" data-view="pron">
       <div class="card"><div class="num">05 · EL BACKTEST</div>
         <h2>Lo simple es difícil de batir</h2>
-        <p>¿El método sofisticado le gana a la cuenta simple? Lo medimos dejando un balotaje fuera:</p>
+        <p>¿El método sofisticado le gana a la cuenta simple? Lo medimos de forma justa: predijimos
+          cada balotaje del pasado sin que el método lo hubiera visto.</p>
         <div class="bars">
-          <div class="barrow"><span class="lab">EI sofisticada</span><span class="track"><span class="fillb" style="width:63%;background:var(--der)"></span></span><span>0.063</span></div>
+          <div class="barrow"><span class="lab">Método completo</span><span class="track"><span class="fillb" style="width:63%;background:var(--der)"></span></span><span>0.063</span></div>
           <div class="barrow"><span class="lab">Modelo simple</span><span class="track"><span class="fillb" style="width:66%;background:var(--neutral)"></span></span><span>0.066</span></div>
         </div>
-        <p><b>Empate</b> (MAE 0.063 vs 0.066, dentro del margen). La sofisticación NO supera a lo simple
-          — un <b>resultado válido</b>, no un fracaso. A veces lo honesto es admitir que lo complejo no añade.</p>
+        <p><b>Empate</b> (error medio 0.063 vs 0.066 — menor es mejor —, dentro del margen). La sofisticación
+          NO supera a lo simple — un <b>resultado válido</b>, no un fracaso. A veces lo honesto es admitir que lo complejo no añade.</p>
       </div>
     </section>
 
     <section class="step" data-view="geo">
       <div class="card"><div class="num">06 · LA GEOGRAFÍA</div>
         <h2>El contexto cambia la transferencia</h2>
-        <p>Las regiones administrativas fallaron, así que <b>dejamos que los datos dibujaran las suyas</b>
-          (clusters por perfil de 1ª vuelta). Y la transferencia <b>difiere por contexto</b>:</p>
+        <p>Las regiones administrativas no servían, así que <b>dejamos que los datos dibujaran las suyas</b>
+          (grupos de municipios que votan parecido). Y la transferencia <b>cambia según el contexto</b>:</p>
         <div class="twocol">
           <div><div class="tt" style="color:var(--izq)">Bastión Cepeda</div><div class="mtx" id="mtx-izq"></div></div>
           <div><div class="tt" style="color:var(--der)">Bastión De la Espriella</div><div class="mtx" id="mtx-der"></div></div>
@@ -209,8 +230,9 @@
           <div class="pt" style="left:0"></div><div class="pt" style="right:0"></div>
           <div class="tag" style="left:0%"><span id="h-lo">29</span>%</div><div class="tag" style="left:50%">50%</div><div class="tag" style="left:100%"><span id="h-hi">72</span>%</div>
         </div>
-        <p>Banda 95%: <b>[<span id="h-lo2">29</span>%, <span id="h-hi2">72</span>%]</b> (IC del transporte out-of-sample, <b>t-Student</b> con n=4), reportada ancha <b>a propósito</b>.
-          En cada municipio el popup muestra su propio rango de confianza — no un número solo.</p>
+        <p>El rango con 95% de confianza va de <b>[<span id="h-lo2">29</span>%</b> a <b><span id="h-hi2">72</span>%]</b>:
+          así de ancho <b>a propósito</b>, porque con solo 4 casos comparables fingir precisión sería deshonesto.
+          En el mapa, cada municipio muestra su propio rango — no un número solo.</p>
       </div>
     </section>
 
@@ -218,9 +240,9 @@
       <div class="card"><div class="num">08 · EL VEREDICTO</div>
         <div class="verdict-num">De la Espriella <span id="h-punto">50.2</span>%</div>
         <h2 style="margin-top:0">Empate técnico</h2>
-        <p>Favorito por un margen <b>mínimo</b> — <b>P(victoria) ≈50/50</b> (<span id="h-pwin">51</span> vs <span id="h-pcep">49</span>,
-          indistinguible de un volado con n=4): <b>no se puede llamar con confianza.</b> En el
-          <a href="index.html" style="color:var(--ink)">mapa interactivo</a> puedes hacer clic en cualquier
+        <p>Favorito por un margen <b>mínimo</b>: <b>P(victoria) ≈50/50</b> (<span id="h-pwin">51</span> vs <span id="h-pcep">49</span>).
+          Con solo 4 análogos es indistinguible de un volado: <b>no se puede llamar con confianza.</b></p>
+        <p>En el <a href="index.html" style="color:var(--ink)">mapa interactivo</a>, haz clic en cualquier
           municipio para ver su predicción y su rango.</p>
         <p style="color:var(--ink-faint)">Rescatar datos, certificar el método, probar y descartar, declarar
           los sesgos: el <b>proceso</b> importa tanto como el número.</p>

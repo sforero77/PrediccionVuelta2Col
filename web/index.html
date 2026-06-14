@@ -76,7 +76,7 @@
     .gends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-dim);margin-top:10px}
     .vfacts{font-family:var(--fm);font-size:11.5px;color:var(--ink-dim);border-top:1px solid var(--line-soft);padding-top:12px}
     .vfacts b{color:var(--ink);font-weight:500}
-    .resumen{font-size:12px;color:var(--ink-dim);line-height:1.6;margin-top:15px;padding-top:13px;border-top:1px solid var(--line-soft)}
+    .resumen{font-size:12px;color:var(--ink-dim);line-height:1.6;margin-top:17px}
     /* detalle plegable: disponible para quien quiera, oculto por defecto */
     details.det{margin-top:16px;border-top:1px solid var(--line-soft);padding-top:10px}
     details.det summary{font-size:11.5px;letter-spacing:.02em;color:var(--ink-faint);cursor:pointer;list-style:none}
@@ -94,7 +94,7 @@
     .vbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
     .vbtn .t{font-size:13.5px;font-weight:600}
     .vbtn .d{font-size:11px;color:var(--ink-dim);margin-top:2px} .vbtn.on .d{color:rgba(13,12,11,.7)}
-    .limites{font-size:11px;color:var(--ink-faint);line-height:1.55;margin-top:18px;border-top:1px solid var(--line-soft);padding-top:12px}
+    .limites{font-size:11px;color:var(--ink-faint);line-height:1.55;margin-top:16px}
     .limites b{color:var(--ink-dim);font-weight:600}
     /* controles como hermanos del mapa (reference-element), posicionados con z-index */
     #ctrls{position:absolute;top:calc(16px + env(safe-area-inset-top));right:calc(16px + env(safe-area-inset-right));z-index:11;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
@@ -186,9 +186,9 @@
          En móvil, un mismo elemento con transform + overflow-y rompe el scroll táctil en iOS (fix móvil). -->
     <div id="sheet-scroll">
     <p class="kicker">GeoAI LATAM · Pronóstico territorial</p>
-    <a href="historia.html" style="display:inline-block;margin-bottom:10px;font-size:12.5px;color:var(--ink-dim);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 11px">Cómo se hizo este pronóstico →</a>
     <h1>Balotaje 2026</h1>
     <p class="sub">De la Espriella vs. Cepeda · 21 de junio de 2026</p>
+    <a href="historia.html" style="display:inline-block;margin-top:11px;font-size:12.5px;color:var(--ink-dim);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 11px">Cómo se hizo este pronóstico →</a>
 
     <div class="verdict">
       <div class="lbl" role="heading" aria-level="2">Veredicto</div>
@@ -220,13 +220,14 @@
     <details class="det">
       <summary>Límites y método</summary>
       <div class="body">
-        <b>Cómo se computa:</b> una <b>matriz de transferencia histórica</b> (4 balotajes) aplicada a la
-        1ª vuelta de 2026 — <b>no</b> inferencia ecológica (esa solo calibra 2018/2022). La banda 95%
-        usa <b>t-Student</b> (n=4 análogos): ancha a propósito.
-        <span style="display:block;margin-top:9px">El modelo da el suelo estructural, no la coyuntura (sin
-        encuestas). La sofisticación (EI, geografía) no supera al modelo simple — resultado válido.
-        Riesgo <b>outsider</b>: la transferencia histórica de la derecha puede no replicarse con un
-        candidato atípico; 2014 lo fallan ambos motores.</span>
+        <b>Cómo se computa:</b> una <b>matriz de transferencia histórica</b> (cómo se repartió el voto de
+        los perdedores en 4 balotajes pasados), aplicada a la 1ª vuelta de 2026. La inferencia ecológica
+        solo sirve para aprender esa matriz con 2018 y 2022; el pronóstico de 2026 es la matriz aplicada,
+        no inferencia ecológica. El rango sale ancho a propósito: solo hay 4 casos comparables.
+        <span style="display:block;margin-top:9px">El modelo da la base estructural, no la coyuntura del
+        momento (no usa encuestas). Los métodos más sofisticados no le ganan a la cuenta simple: con 4 casos,
+        no hay de dónde sacar más. Riesgo <b>outsider</b>: la transferencia histórica de la derecha puede no
+        repetirse con un candidato atípico; 2014 lo fallan los dos modelos.</span>
         <span style="display:block;margin-top:9px">Pronóstico estadístico independiente de
         <b>GeoAI LATAM</b> · <b>no</b> es resultado oficial de la Registraduría.</span>
         <span style="display:block;margin-top:6px">Código abierto ·

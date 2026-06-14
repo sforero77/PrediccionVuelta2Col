@@ -153,7 +153,7 @@ El visor pasó por una **auditoría integral multi-agente adversarial** en 12 di
 
 ```mermaid
 mindmap
-  root((🔍 Auditoría · 12 dimensiones))
+  root((Auditoría · 12 dimensiones))
     Contenido
       Temática y honestidad editorial
       Estadística e inferencia
@@ -187,30 +187,30 @@ mindmap
 | 11 | **Responsive / móvil** | Gaveta inferior con scroll real (scroll ≠ elemento animado), controles que no tapen, touch limpio. |
 | 12 | **SEO / social** | `og:image` rasterizado (PNG), `og:description` fiel al método, metadatos completos. |
 
-> 🤖 La auditoría se corrió con **orquestación multi-agente** (decenas de agentes en paralelo, cada
-> hallazgo verificado adversarialmente) — el método está documentado en el propio reporte de Fase 7.
+> La auditoría se corrió con **orquestación multi-agente** (decenas de agentes en paralelo, cada
+> hallazgo verificado adversarialmente); el método está documentado en el reporte de Fase 7.
 
 ---
 
 ## Estructura del repositorio
 
 ```text
-📁 src/                 Pipeline analítico (Python)
+src/                 Pipeline analítico (Python)
    ├─ ingest/           Descarga y crudo (Registraduría 2006–2026)
    ├─ prep/             Crosswalk territorial, márgenes, finalistas
    ├─ calibracion/      Inferencia ecológica (nslphom) sobre 2018/2022
    ├─ transporte/       Matriz histórica → 2026 · CV · Monte Carlo · t(3)
    ├─ geografico/       Clusters data-driven (capa descriptiva)
    └─ despliegue/       geoparquet.py + web_data.py → artefactos para R2
-📁 web/                 Visor (ArcGIS Maps SDK JS 5.0 + Vite)
+web/                 Visor (ArcGIS Maps SDK JS 5.0 + Vite)
    ├─ index.html        Mapa interactivo (4 vistas + gaveta móvil)
    ├─ historia.html     Scrollytelling del método (8 pasos)
    └─ src/              config · capa · main · historia · popup · paleta (TS)
-📁 docs/                Fundamento + anexos + decisiones (ADR-001/002/003)
-📁 reportes/            Un .md por fase + auditorías (integral_fase7, metodológica…)
-📁 audit/               Plantillas de auditoría por dimensión
-📄 REGENERAR_Y_SUBIR_R2.md   Cómo regenerar datos y subirlos a R2
-📄 AGENT.md             Guía operativa del proyecto
+docs/                Fundamento + anexos + decisiones (ADR-001/002/003)
+reportes/            Un .md por fase + auditorías (integral_fase7, metodológica…)
+audit/               Plantillas de auditoría por dimensión
+REGENERAR_Y_SUBIR_R2.md   Cómo regenerar datos y subirlos a R2
+AGENT.md             Guía operativa del proyecto
 ```
 
 ---

@@ -117,16 +117,23 @@
       /* position:fixed: la gaveta se ancla al viewport. Antes era absolute (heredado) y el peek
          trasladado por translateY agrandaba el alto scrolleable del documento → la página scrolleaba
          y el gesto "jalar la gaveta" movía la PÁGINA en vez de abrir/scrollear la gaveta (bug). */
+      /* #panel SOLO anima (transform); el scroll vive en #sheet-scroll. Separar el elemento con
+         transform del contenedor con overflow evita que iOS pierda el scroll inercial (había que
+         "oprimir para enganchar"). El panel es flex-column para que el wrapper tome la altura. */
       #panel{position:fixed;top:auto;bottom:0;left:0;right:0;width:auto;max-width:none;
         max-height:85vh;max-height:85dvh;   /* vh = fallback si el navegador no soporta dvh */
+        display:flex;flex-direction:column;
         border-radius:18px 18px 0 0;padding:0 16px max(16px,env(safe-area-inset-bottom));overflow:hidden;
         animation:none;transform:translateY(calc(100% - 54px - env(safe-area-inset-bottom)));
         transition:transform .34s cubic-bezier(.2,.7,.2,1)}
-      /* abierto: scroll robusto — touch-action:pan-y evita que el mapa capture el gesto;
-         overscroll-behavior:contain corta el scroll-chaining al mapa */
-      #panel.abierto{transform:translateY(0);overflow-y:auto;-webkit-overflow-scrolling:touch;
+      #panel.abierto{transform:translateY(0);z-index:20}   /* z-index:20 > #ctrls(11): nunca lo tapan */
+      /* el wrapper interno es el ÚNICO scroller; min-height:0 es obligatorio para que un flex-item
+         encoja y muestre scroll. touch-action/overscroll cortan el scroll-chaining al mapa. */
+      #sheet-scroll{flex:1;min-height:0;overflow:hidden}
+      #panel.abierto #sheet-scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;
         overscroll-behavior:contain;touch-action:pan-y}
-      #sheet-handle{display:flex;flex-direction:column;gap:7px;align-items:stretch;position:sticky;top:0;z-index:2;
+      #sheet-handle{display:flex;flex-direction:column;justify-content:center;gap:7px;align-items:stretch;
+        flex:0 0 auto;min-height:54px;box-sizing:border-box;   /* alto = el peek de 54px */
         background:var(--panel);width:100%;border:none;padding:9px 0 11px;cursor:pointer;font-family:var(--fb)}
       #sheet-handle .grab{width:38px;height:4px;border-radius:3px;background:rgba(243,239,231,.28);align-self:center}
       #sheet-handle .sheet-row{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600;color:var(--ink)}
@@ -147,10 +154,9 @@
          el final con el fix de bottom-sheet (position:fixed). Sin flex/order frágil. */
       /* V2 · la leyenda (z-index 11) tapaba la gaveta abierta (z-index 10); bajarla bajo la gaveta */
       #leyenda{z-index:9}
-      /* la barra de controles (buscar/zoom/home, z-index 11) flotaba SOBRE la gaveta abierta;
-         ocultarla mientras la gaveta está abierta (clase puesta por configurarMovil) */
-      #ctrls{transition:opacity .2s ease}
-      body.gaveta-abierta #ctrls{opacity:0;pointer-events:none}
+      /* la barra de controles (buscar/zoom/home) flotaba SOBRE la gaveta abierta; display:none la
+         saca del layout Y del stacking — opacity:0 no bastaba (el shadow DOM de Calcite repintaba encima) */
+      body.gaveta-abierta #ctrls{display:none}
     }
     @media (prefers-reduced-motion:reduce){
       *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
@@ -174,6 +180,9 @@
       <span class="grab"></span>
       <span class="sheet-row"><span id="sheet-label">Ver veredicto y mapas</span><span class="chev">▾</span></span>
     </button>
+    <!-- #sheet-scroll: contenedor de scroll SEPARADO del #panel (que solo anima con transform).
+         En móvil, un mismo elemento con transform + overflow-y rompe el scroll táctil en iOS (fix móvil). -->
+    <div id="sheet-scroll">
     <p class="kicker">GeoAI LATAM · Pronóstico estructural</p>
     <a href="historia.html" style="display:inline-block;margin-bottom:10px;font-size:12.5px;color:var(--ink-dim);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 11px">Cómo se hizo este pronóstico →</a>
     <h1>Balotaje 2026</h1>
@@ -223,6 +232,7 @@
         <a href="historia.html">metodología</a></span>
       </div>
     </details>
+    </div><!-- /#sheet-scroll -->
   </aside>
 
   <script type="module" src="/src/main.ts"></script>

@@ -184,10 +184,9 @@ function sincronizarGaveta(abierto: boolean) {
   document.getElementById("sheet-handle")?.setAttribute("aria-expanded", String(abierto));   // V3
   const label = document.getElementById("sheet-label");
   if (label) label.textContent = abierto ? "Cerrar" : "Ver veredicto y mapas";
-  // inert solo cuando está CERRADA y en móvil (queda fuera de pantalla); abierta o desktop → interactivo
-  Array.from(panel.children).forEach((c) => {
-    if (c.id !== "sheet-handle") (c as HTMLElement).toggleAttribute("inert", !abierto && esMovil());
-  });
+  // inert solo cuando está CERRADA y en móvil (el contenido queda fuera de pantalla); abierta o
+  // desktop → interactivo. Va sobre el wrapper de scroll (todo el contenido salvo el handle).
+  document.getElementById("sheet-scroll")?.toggleAttribute("inert", !abierto && esMovil());
 }
 
 // Móvil: el panel es una GAVETA (peek + tap para abrir) y la leyenda un chip colapsable.

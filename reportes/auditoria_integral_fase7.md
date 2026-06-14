@@ -96,12 +96,18 @@ Tras la decisión del equipo (**adoptar banda t(3)** + **arreglar todo, incluida
 - Regenerar+subir datos del mapa (D1/E4) con revisión visual (Track B).
 - **T1** repo público · **S1** rasterizar `og.png` · test en móvil real (V*/TU7) · comprimir puestos (R2).
 
-**🔭 Deferido (cambio mayor, necesita tu criterio):**
-- **E3/M1 reconciliación de motores** (choropleth clusters vs veredicto parsimonioso, ~12pp/municipio):
-  cambiaría el mapa visiblemente; documentado, no aplicado a ciegas.
+**✅ Resuelto después (2026-06-13, segunda ronda):**
+- **E3/M1 reconciliación de motores** — el choropleth, el conteo y las bandas pasaron al motor
+  **parsimonioso** (el del veredicto). `geoparquet.py` usa `pred_share_R` en vez de `pred_cluster`;
+  los clusters quedan solo como capa descriptiva. Impacto medido: 5 municipios cambian de líder,
+  conteo 728→723, nacional municipal 60%→52%. Ahora mapa = veredicto = README = banda. **0 hallazgos
+  `mayor` abiertos.**
+- **TU7** — bloom de puestos aligerado en móvil (sin clusterizar).
+
+**🔭 Deferido (mejoras menores):**
 - **C5** atenuar choropleth donde la banda cruza 50; **U1** popup sensible a vista; **U5** buscador
   sin tildes (necesita campo normalizado en el dato); **AR3/AR4/AR10** tipado SDK / `bootstrap.ts` / `vitest`;
-  cerrar **ADR-001/002**, **M5** Anexo A + cita.
+  cerrar **ADR-001/002**, **M5** Anexo A + cita; gesto swipe-to-open de la gaveta; iOS input <16px.
 
 ---
 

@@ -86,20 +86,22 @@ locales (`data/interim/geografico/`); subirlos a R2 para un regen 100% portable.
 Todas las cifras de cara al público salen del reporte de pronóstico desplegado
 (`../reportes/fase5_6_pronostico.md`):
 
-- **Dos motores (declarado, auditoría M1):** el **choropleth por municipio** (`pred_esp_r2`, y el
-  conteo "lidera en N municipios") usa el **motor de clusters** (`geoparquet.py` → `pred_cluster`,
-  matrices por perfil de 1ª vuelta). El **número nacional del veredicto** usa el motor **parsimonioso /
-  transporte calibrado por CV** (`transporte_relativo.py`). Ambos condicionan en el lean de 1ª vuelta;
-  difieren a nivel municipal hasta ~12pp. NINGUNO es inferencia ecológica (esa solo calibra 2018/2022):
-  el 2026 es matriz de transferencia histórica × 1ª vuelta observada.
+- **Un solo motor (coherente, auditoría M1/E3 resuelta):** el **choropleth por municipio**
+  (`pred_esp_r2`, el conteo "lidera en N municipios" y las **bandas** del popup) y el **número nacional
+  del veredicto** usan TODOS el motor **parsimonioso / transporte calibrado por CV**
+  (`transporte_relativo.py`, vía `geoparquet.py` → `pred_share_R`). Antes el choropleth usaba el motor de
+  clusters (~60% nacional) mientras el veredicto usaba el parsimonioso — se reconcilió al parsimonioso
+  (cambio mínimo: ~5 municipios). Los **clusters** se conservan solo como capa descriptiva "Geografía
+  política" (`cluster_label`), ya no producen el pronóstico. NO es inferencia ecológica (esa solo calibra
+  2018/2022): el 2026 es matriz de transferencia histórica × 1ª vuelta observada.
 - **Número nacional:** mediana **50.2%** (transporte calibrado por CV; el transporte sobre-estima a
   De la Espriella en +1.8pp out-of-sample, que se **resta** del punto 52.0%), banda 95% **[29%, 72%]**
   (**t-Student gl=3**, no Normal — honesta para n=4; ver `docs/decisiones/ADR-003`). **P(victoria) ≈50/50**
   (51 vs 49, indistinguible de un volado con n=4). El promedio simple de municipios (~56%) NO se usa.
   Vive en `resumen.json`, leído por el front con fallback.
 - **Banda por municipio** (`pred_lo`/`pred_hi`): incertidumbre de **composición** (transferencia) del
-  Monte Carlo, anclada al punto del choropleth; más estrecha que la banda nacional por diseño (no
-  incluye el error OOS). Es un motor heurístico distinto del veredicto nacional (auditoría AR7/E3).
+  Monte Carlo, anclada al punto parsimonioso del choropleth (ya del mismo motor, E3 resuelto); más
+  estrecha que la banda nacional por diseño (no incluye el error OOS).
 - **Exterior excluido:** consulados (`dep="CONSULADOS"`, cod `88xxx`) y placeholders se filtran →
   1.121 municipios colombianos.
 

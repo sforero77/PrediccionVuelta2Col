@@ -115,12 +115,16 @@ export async function crearCapaMunicipios(renderer: any = rPronostico) {
 // el mensaje "el voto se concentra en las ciudades" sin clustering (referencia: adventuresinmapping.com).
 // Color cálido (apolítico, auditoría E3) que pega con la paleta crema del proyecto.
 export function crearPuestos() {
+  // TU7 · el bloom es un post-proceso WebGL de pantalla completa: con 13.485 puntos translúcidos es
+  // lo más caro en GPU integrada/móvil. En móvil bajamos su intensidad y radio (menos fill-rate) sin
+  // clusterizar (el dato crudo ES el mensaje de esta vista). En desktop se conserva el firefly pleno.
+  const movil = window.matchMedia("(max-width: 640px)").matches;
   return new GeoJSONLayer({
     url: DATA.puestos,
     title: "Puestos de votación 2026",
     // bloom moderado + núcleo translúcido: en zonas densas (Andes/Caribe) el apilamiento no se
     // quema a blanco sólido; conserva gradiente y estructura. Sin outline (sumaba saturación).
-    effect: "bloom(0.7, 0.35px, 0.25)" as any,
+    effect: (movil ? "bloom(0.45, 0.2px, 0.4)" : "bloom(0.7, 0.35px, 0.25)") as any,
     renderer: {
       type: "simple",
       symbol: { type: "simple-marker", style: "circle", color: [255, 216, 130, 0.42],

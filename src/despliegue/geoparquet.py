@@ -20,8 +20,8 @@ if os.path.isfile(os.path.join(_proj, "proj.db")):
     os.environ["PROJ_DATA"] = _proj; os.environ["PROJ_LIB"] = _proj
 from pathlib import Path
 import numpy as np, pandas as pd, geopandas as gpd
-from src.transporte.transporte_relativo import margenes, TODOS, VIEJOS
-from src.geografico.modelo_clusters import pred_cluster, cluster_de
+from src.transporte.transporte_relativo import margenes, matriz_rel, pred_share_R, TODOS, VIEJOS
+from src.geografico.modelo_clusters import cluster_de
 
 OUT = Path("salida/despliegue")
 CLABEL = {0: "Bastion Cepeda (izq)", 1: "Competido leve-izq", 2: "Derecha+centro",
@@ -52,10 +52,14 @@ def main():
                        "esp_r1": (100*sh["FIN_R"]).values, "cep_r1": (100*sh["FIN_L"]).values,
                        "paloma_r1": (100*sh["ELIM_R"]).values, "fajardo_r1": (100*sh["ELIM_C"]).values})
 
-    # predicción R2 (cuota De la Espriella sobre los 2 finalistas) — modelo de clusters
-    cls26 = cluster_de(2026, list(m26.index))
-    pesos = {a: 0.5 if a in VIEJOS else 1.0 for a in TODOS}
-    pred = pred_cluster(m26, TODOS, cls26, pesos)
+    # predicción R2 (cuota De la Espriella sobre los 2 finalistas) — motor PARSIMONIOSO / transporte,
+    # el MISMO del veredicto nacional (50.2%), para coherencia mapa<->veredicto<->banda (auditoría M1/E3).
+    # Los clusters se conservan SOLO como capa descriptiva "Geografía política" (cluster_label); ya NO
+    # producen el pronóstico desplegado.
+    pesos = {a: 0.5 if a in VIEJOS else 1.0 for a in TODOS}; tot = sum(pesos.values())
+    Mbar = sum((pesos[a]/tot) * matriz_rel(a) for a in TODOS)
+    pred = pred_share_R(margenes(2026), Mbar)                # cuota De la Espriella por municipio (fracción 0-1)
+    cls26 = cluster_de(2026, list(m26.index))                # solo para la columna descriptiva cluster_label
     pr = pd.DataFrame({"cod_mpio": pred.index, "pred_esp_r2": (100*pred).values,
                        "cluster": cls26.reindex(pred.index).values})
     pr["cluster_label"] = pr["cluster"].map(CLABEL)

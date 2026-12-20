@@ -1,0 +1,265 @@
+{
+ "fuente_resultado": "Preconteo de la Registraduría, boletín final (99,99 % de mesas), vía colombia.com",
+ "nacional": {
+  "pronostico": 50.2,
+  "banda95": [
+   29.3,
+   72.1
+  ],
+  "p_victoria_pronostico": 51,
+  "real": 50.49,
+  "error_pp": -0.29,
+  "votos_esp": 12959542,
+  "votos_cep": 12708712,
+  "ganador_real": "DE LA ESPRIELLA"
+ },
+ "municipios": {
+  "comparados": 1184,
+  "sin_resultado": 2,
+  "error_absoluto_mediano_pp": 2.85,
+  "error_absoluto_medio_ponderado_pp": 2.37,
+  "ganador_acertado": 1159,
+  "ganador_acertado_pct": 97.9,
+  "sesgo_medio_pp": -0.78
+ },
+ "departamentos": [
+  {
+   "departamento": "BOGOTA D.C.",
+   "pronostico_esp": 48.67,
+   "real_esp": 46.37,
+   "error_pp": 2.3,
+   "votos_2v": 4168757
+  },
+  {
+   "departamento": "ANTIOQUIA",
+   "pronostico_esp": 64.81,
+   "real_esp": 65.85,
+   "error_pp": -1.04,
+   "votos_2v": 3319515
+  },
+  {
+   "departamento": "VALLE",
+   "pronostico_esp": 40.96,
+   "real_esp": 38.26,
+   "error_pp": 2.7,
+   "votos_2v": 2274083
+  },
+  {
+   "departamento": "CUNDINAMARCA",
+   "pronostico_esp": 54.41,
+   "real_esp": 53.86,
+   "error_pp": 0.55,
+   "votos_2v": 1665222
+  },
+  {
+   "departamento": "SANTANDER",
+   "pronostico_esp": 64.22,
+   "real_esp": 65.59,
+   "error_pp": -1.37,
+   "votos_2v": 1254143
+  },
+  {
+   "departamento": "ATLANTICO",
+   "pronostico_esp": 44.44,
+   "real_esp": 40.82,
+   "error_pp": 3.62,
+   "votos_2v": 1237494
+  },
+  {
+   "departamento": "BOLIVAR",
+   "pronostico_esp": 42.43,
+   "real_esp": 39.81,
+   "error_pp": 2.61,
+   "votos_2v": 983328
+  },
+  {
+   "departamento": "CORDOBA",
+   "pronostico_esp": 41.86,
+   "real_esp": 41.16,
+   "error_pp": 0.69,
+   "votos_2v": 848339
+  },
+  {
+   "departamento": "NARIÑO",
+   "pronostico_esp": 27.46,
+   "real_esp": 22.44,
+   "error_pp": 5.01,
+   "votos_2v": 840458
+  },
+  {
+   "departamento": "NORTE DE SAN",
+   "pronostico_esp": 75.09,
+   "real_esp": 77.58,
+   "error_pp": -2.5,
+   "votos_2v": 776804
+  },
+  {
+   "departamento": "CAUCA",
+   "pronostico_esp": 26.9,
+   "real_esp": 23.2,
+   "error_pp": 3.7,
+   "votos_2v": 762380
+  },
+  {
+   "departamento": "TOLIMA",
+   "pronostico_esp": 57.73,
+   "real_esp": 58.68,
+   "error_pp": -0.95,
+   "votos_2v": 724561
+  },
+  {
+   "departamento": "BOYACA",
+   "pronostico_esp": 60.13,
+   "real_esp": 61.18,
+   "error_pp": -1.04,
+   "votos_2v": 721756
+  },
+  {
+   "departamento": "HUILA",
+   "pronostico_esp": 61.53,
+   "real_esp": 62.08,
+   "error_pp": -0.56,
+   "votos_2v": 604080
+  },
+  {
+   "departamento": "MAGDALENA",
+   "pronostico_esp": 43.96,
+   "real_esp": 42.35,
+   "error_pp": 1.61,
+   "votos_2v": 602326
+  },
+  {
+   "departamento": "CONSULADOS",
+   "pronostico_esp": 63.76,
+   "real_esp": 64.63,
+   "error_pp": -0.87,
+   "votos_2v": 598901
+  },
+  {
+   "departamento": "META",
+   "pronostico_esp": 59.8,
+   "real_esp": 60.09,
+   "error_pp": -0.29,
+   "votos_2v": 565447
+  },
+  {
+   "departamento": "CESAR",
+   "pronostico_esp": 49.69,
+   "real_esp": 48.53,
+   "error_pp": 1.16,
+   "votos_2v": 547375
+  },
+  {
+   "departamento": "RISARALDA",
+   "pronostico_esp": 54.95,
+   "real_esp": 54.85,
+   "error_pp": 0.1,
+   "votos_2v": 526304
+  },
+  {
+   "departamento": "CALDAS",
+   "pronostico_esp": 58.46,
+   "real_esp": 60.09,
+   "error_pp": -1.63,
+   "votos_2v": 510439
+  },
+  {
+   "departamento": "SUCRE",
+   "pronostico_esp": 40.99,
+   "real_esp": 40.28,
+   "error_pp": 0.71,
+   "votos_2v": 467692
+  },
+  {
+   "departamento": "LA GUAJIRA",
+   "pronostico_esp": 41.47,
+   "real_esp": 38.92,
+   "error_pp": 2.56,
+   "votos_2v": 325058
+  },
+  {
+   "departamento": "QUINDIO",
+   "pronostico_esp": 59.13,
+   "real_esp": 59.53,
+   "error_pp": -0.39,
+   "votos_2v": 301630
+  },
+  {
+   "departamento": "CASANARE",
+   "pronostico_esp": 68.44,
+   "real_esp": 70.19,
+   "error_pp": -1.75,
+   "votos_2v": 229677
+  },
+  {
+   "departamento": "CAQUETA",
+   "pronostico_esp": 53.72,
+   "real_esp": 49.83,
+   "error_pp": 3.89,
+   "votos_2v": 203874
+  },
+  {
+   "departamento": "CHOCO",
+   "pronostico_esp": 21.1,
+   "real_esp": 17.47,
+   "error_pp": 3.63,
+   "votos_2v": 179438
+  },
+  {
+   "departamento": "PUTUMAYO",
+   "pronostico_esp": 24.42,
+   "real_esp": 20.44,
+   "error_pp": 3.98,
+   "votos_2v": 165858
+  },
+  {
+   "departamento": "ARAUCA",
+   "pronostico_esp": 57.95,
+   "real_esp": 57.78,
+   "error_pp": 0.17,
+   "votos_2v": 109943
+  },
+  {
+   "departamento": "GUAVIARE",
+   "pronostico_esp": 54.84,
+   "real_esp": 54.15,
+   "error_pp": 0.69,
+   "votos_2v": 38182
+  },
+  {
+   "departamento": "AMAZONAS",
+   "pronostico_esp": 38.61,
+   "real_esp": 37.22,
+   "error_pp": 1.39,
+   "votos_2v": 28433
+  },
+  {
+   "departamento": "VICHADA",
+   "pronostico_esp": 47.02,
+   "real_esp": 45.02,
+   "error_pp": 2.0,
+   "votos_2v": 25960
+  },
+  {
+   "departamento": "SAN ANDRES",
+   "pronostico_esp": 50.02,
+   "real_esp": 44.88,
+   "error_pp": 5.14,
+   "votos_2v": 22335
+  },
+  {
+   "departamento": "GUAINIA",
+   "pronostico_esp": 37.49,
+   "real_esp": 35.73,
+   "error_pp": 1.75,
+   "votos_2v": 15078
+  },
+  {
+   "departamento": "VAUPES",
+   "pronostico_esp": 20.87,
+   "real_esp": 18.27,
+   "error_pp": 2.61,
+   "votos_2v": 11600
+  }
+ ]
+}

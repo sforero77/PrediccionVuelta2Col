@@ -14,7 +14,28 @@ a una distribución por municipio → departamento → nación.
 
 ---
 
-## El resultado, en una línea
+## Pronóstico contra resultado (21-jun-2026)
+
+[🎯 **Ver el examen completo**](https://prediccion-vuelta2-col.vercel.app/resultado.html) (`web/resultado.html`)
+
+| | Pronóstico (13-jun) | Resultado real |
+|---|---:|---:|
+| Cuota de De la Espriella entre los dos | **50,2 %** (banda 95 %: 29,3–72,1) | **50,5 %** |
+| Ganador | volado, 51 contra 49 | De la Espriella por 250.830 votos |
+| Municipios con el ganador acertado | — | **1.159 de 1.184** (97,9 %) |
+| Error mediano por municipio | — | 2,9 puntos (2,4 ponderado por votos) |
+
+El error nacional fue de 0,29 puntos, pero no porque cada región saliera bien: el modelo le dio a De la Espriella
+de más en el Pacífico, el Caribe y el sur (Nariño +5,0, Putumayo +4,0, Cauca +3,7, Atlántico +3,6) y de menos en el
+oriente andino (Norte de Santander −2,5, Casanare −1,8, Santander −1,4), y los errores se cancelaron. La segunda
+vuelta polarizó más de lo que supuso la transferencia histórica: esa es la corrección para el próximo balotaje.
+
+Resultado real: preconteo final de la Registraduría (99,99 % de mesas), tal como lo publica colombia.com, porque
+resultados.registraduria.gov.co ya no responde; el escrutinio coincidió con el preconteo en un 99,997 %. Se
+reproduce con `python src/validacion/resultado_real.py` (baja y guarda en caché) y `--comparar` (escribe
+`salida/pronostico_vs_resultado.{json,csv}` y `web/public/data/validacion.json`).
+
+## El resultado, en una línea (lo que dijo el pronóstico)
 
 > ### ⚖️ EMPATE TÉCNICO
 > **De la Espriella 50.2%** · banda 95% **[29% – 72%]** · **P(victoria) ≈ 50/50** (51 vs 49)

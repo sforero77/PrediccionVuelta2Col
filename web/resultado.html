@@ -88,7 +88,7 @@
 <div id="tip"></div>
 <script type="module">
 const D = await fetch("./data/validacion.json").then(r => r.json());
-const G = await fetch("./data/departamentos_2026.geojson").then(r => r.json());
+const G = await fetch("https://pub-8ae944c7d4b944a0a5c3e5ef2ecae877.r2.dev/predicciones/departamentos_2026.geojson").then(r => r.json());
 const f1 = x => x.toLocaleString("es-CO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const f2 = x => x.toLocaleString("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const N = D.nacional, M = D.municipios;

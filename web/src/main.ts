@@ -61,6 +61,9 @@ function montarPanel() {
 }
 
 type Resumen = { punto: number; lo: number; hi: number; p_victoria: number; n_balotajes: number };
+// En el celular la gaveta arranca cerrada: su asa dice ya el veredicto para que no haya que abrirla
+// para saber lo principal.
+let etiquetaCerrada = "Ver veredicto y mapas";
 const RESUMEN_FALLBACK: Resumen = { punto: 50.2, lo: 29, hi: 72, p_victoria: 51, n_balotajes: 4 };
 
 // Lee resumen.json (derivado del parquet CV) y puebla las cifras del veredicto. Si falla, deja
@@ -70,6 +73,9 @@ async function cargarResumen(): Promise<Resumen> {
     const r = (await fetch(DATA.resumen).then((x) => x.json())) as Resumen;
     const set = (id: string, v: any) => { const e = document.getElementById(id); if (e) e.textContent = String(v); };
     set("v-pwin", r.p_victoria); set("v-pcep", 100 - r.p_victoria);   // ambas probabilidades (U2/U3)
+    etiquetaCerrada = `Pronóstico: ${r.p_victoria}/${100 - r.p_victoria}, un volado · ver por qué`;
+    const lab = document.getElementById("sheet-label");
+    if (lab && !document.getElementById("panel")?.classList.contains("abierto")) lab.textContent = etiquetaCerrada;
     set("v-lo", Math.round(r.lo)); set("v-hi", Math.round(r.hi)); set("v-n", r.n_balotajes); set("v-n2", r.n_balotajes);
     // marcador del valor en el gauge (Espriella a la IZQUIERDA → left = 100 - punto)
     const left = `${(100 - r.punto).toFixed(1)}%`;
@@ -187,7 +193,7 @@ function sincronizarGaveta(abierto: boolean) {
   document.body.classList.toggle("gaveta-abierta", abierto);
   document.getElementById("sheet-handle")?.setAttribute("aria-expanded", String(abierto));   // V3
   const label = document.getElementById("sheet-label");
-  if (label) label.textContent = abierto ? "Cerrar" : "Ver veredicto y mapas";
+  if (label) label.textContent = abierto ? "Cerrar" : etiquetaCerrada;
   // inert solo cuando está CERRADA y en móvil (el contenido queda fuera de pantalla); abierta o
   // desktop → interactivo. Va sobre el wrapper de scroll (todo el contenido salvo el handle).
   document.getElementById("sheet-scroll")?.toggleAttribute("inert", !abierto && esMovil());

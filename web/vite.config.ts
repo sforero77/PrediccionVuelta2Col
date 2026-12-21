@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         historia: resolve(__dirname, "historia.html"),
         index: resolve(__dirname, "index.html"),
+        resultado: resolve(__dirname, "resultado.html"),
       },
     },
   },

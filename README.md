@@ -27,7 +27,9 @@ a una distribución por municipio → departamento → nación.
 
 El error nacional fue de 0,29 puntos, pero no porque cada región saliera bien: el modelo le dio a De la Espriella
 de más en el Pacífico, el Caribe y el sur (Nariño +5,0, Putumayo +4,0, Cauca +3,7, Atlántico +3,6) y de menos en el
-oriente andino (Norte de Santander −2,5, Casanare −1,8, Santander −1,4), y los errores se cancelaron. La segunda
+oriente andino (Norte de Santander −2,5, Casanare −1,8, Santander −1,4), y los errores se cancelaron casi del todo:
+sumados por votos dejan 1 punto de más, que es lo que absorbió la corrección de −1,8 aplicada solo al nacional (el
+mapa municipal va sin corregir). La segunda
 vuelta polarizó más de lo que supuso la transferencia histórica: esa es la corrección para el próximo balotaje.
 
 Resultado real: preconteo final de la Registraduría (99,99 % de mesas), tal como lo publica colombia.com, porque

@@ -70,7 +70,7 @@
   <p class="sub" id="banda-nota" style="margin:-26px 0 44px;font-size:13.5px"></p>
 
   <h2>Dónde se equivocó</h2>
-  <p class="sub">Rojo: el pronóstico le dio a De la Espriella más de lo que sacó. Azul: menos. El error nacional fue casi nulo porque los errores regionales se compensaron: se sobrestimó a De la Espriella en el Pacífico y el Caribe, y se subestimó en el oriente andino.</p>
+  <p class="sub">Rojo: el pronóstico le dio a De la Espriella más de lo que sacó. Azul: menos. Se sobrestimó a De la Espriella en el Pacífico y el Caribe, y se subestimó en el oriente andino. Los errores regionales se compensan casi del todo, pero el mapa (sin la corrección de 1,8 puntos, que se aplicó solo al total del país) deja 1 punto de más; esa corrección es la que lleva el nacional a 0,29.</p>
   <div class="dos">
     <div class="panel"><h3>Error por departamento</h3><p class="nota">Pronóstico menos resultado, en puntos de la cuota de De la Espriella entre los dos.</p><svg id="mapa" role="img" aria-label="Mapa de Colombia por departamento con el error del pronóstico"></svg><div class="ley"><span>−6</span><span class="r"></span><span>+6 pp</span></div></div>
     <div class="panel"><h3>Cada municipio, pronóstico contra resultado</h3><p class="nota">Área del punto según votos. Sobre la diagonal, acierto perfecto; en los cuadrantes grises, ganador equivocado.</p><svg id="disp" role="img" aria-label="Dispersión de pronóstico contra resultado por municipio"></svg></div>
@@ -147,7 +147,7 @@ const NOMBRE = n => n === "NORTE DE SAN" ? "NORTE DE SANTANDER" : n;
 const dd = D.departamentos, peor = [...dd].sort((a, b) => Math.abs(b.error_pp) - Math.abs(a.error_pp)).slice(0, 3);
 const L = [
   ["La banda ancha era honesta", "El pronóstico dijo 50,2 % con una banda de 95 % de " + f1(N.banda95[0]) + " a " + f1(N.banda95[1]) + " y un 51 contra 49 de probabilidad. Salió " + f1(N.real) + " %, con " + (N.votos_esp - N.votos_cep).toLocaleString("es-CO") + " votos de diferencia en más de 25 millones: era, de verdad, un volado."],
-  ["Acertar el país no es acertar el territorio", "El error nacional fue de " + f2(Math.abs(N.error_pp)) + " puntos, pero en " + peor.map(d => d.departamento.toLowerCase().replace(/(^|\s)\S/g, s => s.toUpperCase()) + " (" + (d.error_pp > 0 ? "+" : "") + f1(d.error_pp) + ")").join(", ") + " se fue lejos. Los errores de signo contrario se cancelaron."],
+  ["Acertar el país no es acertar el territorio", "El error nacional fue de " + f2(Math.abs(N.error_pp)) + " puntos, pero en " + peor.map(d => d.departamento.toLowerCase().replace(/(^|\s)\S/g, s => s.toUpperCase()) + " (" + (d.error_pp > 0 ? "+" : "") + f1(d.error_pp) + ")").join(", ") + " se fue lejos. Los errores de signo contrario se cancelaron casi del todo, y la corrección de 1,8 puntos del total del país hizo el resto."],
   ["Dónde aprender", "Cepeda sacó más de lo esperado donde ya era fuerte (Pacífico, Caribe, sur) y De la Espriella también (Santanderes, Antioquia, Casanare): la segunda vuelta polarizó más de lo que la transferencia histórica supuso. Es la corrección para el próximo balotaje."],
 ];
 document.getElementById("lecciones").innerHTML = L.map(([t, p]) => "<div><h3>" + t + "</h3><p>" + p + "</p></div>").join("");
